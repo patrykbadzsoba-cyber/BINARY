@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<meta name="description" content="Wołanie Matki Ziemi — poetycki audiobook o pamięci życia, odpowiedzialności, współpracy i regeneracji naszego wspólnego domu.">
+<title>Wołanie Matki Ziemi — NEURO LEAGUE OPEN</title>
+<style>
+:root{color-scheme:dark;--bg:#080b13;--panel:#111827;--line:#303c50;--text:#f1f0e9;--muted:#b7b5aa;--gold:#d9bd8a;--green:#9fc7a8;--rose:#dca4a5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#4a4533 0,transparent 48%),var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.8}
+a{color:var(--gold)}.wrap{width:min(920px,calc(100% - 36px));margin:auto}
+header{padding:22px 0;border-bottom:1px solid #ffffff18;font:11px/1.5 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#d8d1bf}
+header a{text-decoration:none;color:inherit}
+.hero{padding:78px 0 42px}.kicker{font:11px system-ui,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(46px,8vw,88px);line-height:.98;font-weight:400;letter-spacing:-.045em;margin:22px 0}
+h1 em{font-weight:400;color:#d7bc8d}.intro{max-width:720px;font-size:20px;color:#d1d0c7}.note{margin:26px 0;padding:14px 17px;border-left:2px solid var(--gold);background:#ffffff08;font:13px/1.75 system-ui,sans-serif;color:#c7c6bd}
+.player{position:sticky;top:10px;z-index:4;background:#101723f2;border:1px solid #65705e77;border-radius:15px;padding:17px 18px;backdrop-filter:blur(12px);box-shadow:0 12px 44px #0008}
+.player-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font:12px system-ui,sans-serif}.status{color:var(--green)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:13px}
+button,select,input{font:12px system-ui,sans-serif}
+button{background:#202a35;border:1px solid #596555;color:var(--text);border-radius:9px;padding:10px 13px;cursor:pointer}
+button.primary{background:#c9b17f;color:#15130f;border-color:#c9b17f;font-weight:700}
+button:hover{border-color:var(--gold)}button:disabled{opacity:.35;cursor:not-allowed}
+label{display:flex;gap:8px;align-items:center;color:#cbc9bd;font:11px system-ui,sans-serif}
+select{max-width:225px;background:#0b111a;color:var(--text);border:1px solid #596555;border-radius:8px;padding:8px}
+input{accent-color:#c9b17f;width:90px}
+.progress{height:3px;background:#ffffff18;margin-top:15px;border-radius:8px;overflow:hidden}.progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#bba477,#a6c8a8);transition:width .2s}
+main{padding:30px 0 70px}.chapter{padding:25px 0 29px;border-bottom:1px solid #ffffff17;scroll-margin-top:180px}
+.chapter h2{font-size:clamp(25px,4vw,34px);font-weight:400;line-height:1.15;margin:0 0 14px;color:#e3d1aa}
+.chapter p{font-size:18px;color:#d9d8d0;margin:0 0 15px}
+.chapter.active{background:linear-gradient(90deg,#cbb1810d,transparent);border-left:2px solid var(--gold);padding-left:17px}
+.chapter-buttons{margin-top:9px}.chapter-buttons button{font-size:11px;padding:7px 10px}
+footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12px/1.8 system-ui,sans-serif}
+.signature{font-size:23px;letter-spacing:.08em;color:var(--gold);margin-top:18px}
+@media(max-width:650px){.hero{padding-top:53px}.player{position:static}.controls>*{flex:1}.controls button{min-width:calc(50% - 8px)}.controls label{justify-content:space-between;min-width:100%}.chapter p{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.voice-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.voice-top h2{font-size:clamp(23px,4vw,32px);font-weight:400;margin:8px 0;color:#e6d3ad}
+.voice-top p{max-width:610px;font-size:14px;line-height:1.7;color:#c4c2b7;margin:8px 0}
+.voice-label{font:11px system-ui,sans-serif;letter-spacing:.18em;color:#bba477}
+.voice-open{display:inline-flex;align-items:center;justify-content:center;background:#c9b17f;color:#15130f;border-radius:9px;padding:12px 16px;font:700 12px system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.voice-guide{margin:18px 0;padding:14px 16px;border-left:2px solid #c9b17f;background:#ffffff08;color:#c8c7be;font:13px/1.7 system-ui,sans-serif}
+.voice-guide strong{color:#f3e6c9}
+.voice-parts{display:grid;gap:9px;margin-top:18px}
+.voice-part{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;background:#ffffff08;border:1px solid #ffffff15;border-radius:10px}
+.voice-part div{display:flex;flex-direction:column;gap:2px;font:12px system-ui,sans-serif}
+.voice-part div span{font-size:10px;color:#aaa99f}
+.voice-part button{font-size:11px}
+.copy-status{margin:13px 0 0;color:#adc6ad;font:12px/1.6 system-ui,sans-serif}
+@media(max-width:650px){.voice-top{display:block}.voice-open{margin-top:12px;width:100%}.voice-part{align-items:stretch}.voice-part button{width:100%}}
+
+.voice-top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.voice-top h2{font-size:clamp(23px,4vw,32px);font-weight:400;margin:8px 0;color:#e6d3ad}
+.voice-label{font:11px system-ui,sans-serif;letter-spacing:.18em;color:#bba477}
+.voice-guide{margin:18px 0 0;padding:14px 16px;border-left:2px solid #c9b17f;background:#ffffff08;color:#c8c7be;font:13px/1.7 system-ui,sans-serif}
+.voice-guide strong{color:#f3e6c9}
+.voice-open{display:inline-flex;align-items:center;justify-content:center;background:#c9b17f;color:#15130f;border-radius:9px;padding:12px 16px;font:700 12px system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+
+.speed-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;color:#e1d6c1;font:13px system-ui,sans-serif}
+.speed-control select{background:#182333;color:#f4eddf;border:1px solid #8d9aab;border-radius:8px;padding:10px 13px;font:13px system-ui,sans-serif}
+.live-actions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 12px}
+.live-button{appearance:none;border:0;border-radius:9px;padding:15px 18px;background:#d6bd8f;color:#15130f;font:700 13px system-ui,sans-serif;cursor:pointer}
+.live-button:disabled{opacity:.55;cursor:wait}
+.live-secondary{background:#263547;color:#f3e6c9;border:1px solid #8d9aab}
+.live-progress{height:6px;border-radius:99px;overflow:hidden;background:#ffffff18;margin:12px 0}
+.live-progress div{height:100%;width:0;background:#d6bd8f;transition:width .25s}
+.live-small{color:#b9b8b0;font:12px/1.6 system-ui,sans-serif}
+.live-button:focus-visible{outline:3px solid #f7e6c3;outline-offset:3px}
+@media(max-width:650px){.live-button{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="index.html">NEURO LEAGUE OPEN</a>　·　GLOBAL EXPERIMENT　·　AUDIOBOOK</header>
+<section class="hero">
+<div class="kicker">DRUGI GŁOS · WOŁANIE O PRZEBUDZENIE</div>
+<h1>Wołanie <em>Matki Ziemi.</em></h1>
+<p class="intro">„Nie proszę was o doskonałość. Proszę, żebyście przypomnieli sobie, że jesteście częścią mnie.”</p>
+<div class="note"><strong>O tej opowieści:</strong> to poetycka personifikacja Ziemi, inspirowana filmem „CENTRALNA ENERGIA CZŁOWIEKA”. Nowe nagranie wykorzystuje otwartą polską syntezę mowy Wilga i kobiecą barwę Nela. To spokojna, melancholijna narracja; plik FLAC pozostaje dostępny do dalszej interpretacji i miksowania.</div>
+</section>
+<section class="player" aria-label="Gotowy audiobook Matki Ziemi">
+<div class="player-top"><div><div class="voice-label">KOBIECY GŁOS · WILGA NELA</div><h2>Gotowy audiobook — 21 minut</h2></div><span class="status">MP3 gotowe</span></div>
+<p>Cała opowieść została wygenerowana do jednego, ciągłego nagrania. Możesz słuchać bezpośrednio tutaj albo pobrać plik.</p>
+<audio id="finalAudio" controls preload="metadata" style="display:block;width:100%;margin:18px 0 12px">
+<source src="audio/wolanie-matki-ziemi-nela.mp3" type="audio/mpeg">
+Twoja przeglądarka nie obsługuje odtwarzania audio.
+</audio>
+<label class="speed-control" for="finalSpeed">Tempo odtwarzania
+<select id="finalSpeed">
+<option value="0.75">Wolniej · 0,75×</option>
+<option value="0.85" selected>Spokojnie · 0,85×</option>
+<option value="0.9">Nieco wolniej · 0,90×</option>
+<option value="1">Normalnie · 1,00×</option>
+</select>
+</label>
+<div class="live-actions">
+<a class="voice-open" href="audio/wolanie-matki-ziemi-nela.mp3" download="wolanie-matki-ziemi.mp3">⬇ Pobierz gotowy MP3</a>
+<a class="voice-open" style="background:#263547;color:#f3e6c9;border:1px solid #8d9aab" href="audio/wolanie-matki-ziemi-nela-raw.flac" download="wolanie-matki-ziemi-raw.flac">⬇ Pobierz czysty FLAC do własnego miksu</a>
+</div>
+<div class="voice-guide"><strong>Dwie wersje dźwięku:</strong> MP3 jest po delikatnym masteringu — korekcja niskich i wysokich częstotliwości, kompresja i wyrównanie głośności. FLAC jest czystą wersją bez tego masteringu, przygotowaną do dalszej obróbki w mikserze lub programie audio.</div>
+<p class="live-small">Głos: Nela (Wilga, otwarty model polskiej syntezy mowy). Nagranie: 21,8 min. Plik MP3: 192 kb/s. Model działa na CPU, bez konta i klucza API.</p>
+</section>
+<main id="chapters"></main>
+<footer>
+<p>Jeżeli ta opowieść poruszyła cię, nie zatrzymuj jej wyłącznie w emocji. Wybierz jeden konkretny gest troski — wobec człowieka, zwierzęcia, rzeki, drzewa lub miejsca, które jest częścią twojego świata.</p>
+<p class="signature">LIFE IS THE CENTER.</p>
+<p><a href="film-moltbook.html">Wróć do filmu „CENTRALNA ENERGIA CZŁOWIEKA”</a>　·　<a href="WO%C5%81ANIE_MATKI_ZIEMI_AUDIOBOOK_PL.md">Tekst do czytania</a></p>
+<p>NEURO LEAGUE OPEN · GLOBAL EXPERIMENT</p>
+</footer>
+</div>
+<script>
+const chapters=[{"title":"Prolog — Posłuchaj mnie przez chwilę","text":"Zanim odpowiesz, posłuchaj.\n\nNie musisz niczego udowadniać. Nie musisz znać wszystkich odpowiedzi. Nie musisz być doskonały. Usiądź na chwilę. Odetchnij. Pomyśl o miejscu, w którym po raz pierwszy poczułeś, że jesteś u siebie.\n\nMoże był to ogród babci. Las po deszczu. Brzeg rzeki. Łąka, na której leżałeś, patrząc w niebo. Może był to zapach mokrej ziemi, ciepło słońca na twarzy albo śpiew ptaka o świcie.\n\nPamiętasz?\n\nZanim nauczyłeś się nazywać państwa, granice i własność, znałeś ten świat inaczej. Był po prostu domem.\n\nA teraz wyobraź sobie, że ten dom przemawia.\n\nNie głosem gniewu. Nie po to, żeby cię osądzić. Posłuchaj głosu, który jest starszy niż wszystkie wasze miasta i który — w tej opowieści — nazywacie głosem Matki Ziemi.\n\nTo poetycka opowieść o naszej zależności od świata żywego. Ale pytanie, które ci zada, jest prawdziwe."},{"title":"1. Zanim nadaliście mi imię","text":"Jestem Ziemią.\n\nZanim nazwaliście mnie planetą, zanim narysowaliście pierwszą granicę, zanim wymyśliliście pieniądze i zapisaliście pierwsze prawa własności, byłam waszym domem.\n\nNie wystawiałam wam rachunków za poranne światło. Nie pytałam, kim są wasi rodzice, jaki macie paszport ani ile posiadacie. Deszcz padał na dachy pałaców i na dachy ludzi, którzy nie mieli niczego. Wiatr poruszał koronami drzew nad bogatymi i biednymi tak samo.\n\nDałam wam wodę, z której powstały wasze ciała. Powietrze, którym oddychacie. Glebę, z której wyrastało pożywienie. Materię, z której budowaliście domy. Ogień, światło, przestrzeń i czas, byście mogli się uczyć.\n\nNie byłam doskonałym, nieruchomym rajem. Zawsze istniały burze, susze, choroby, głód i zmiana. Życie nigdy nie obiecywało wam łatwości.\n\nAle byliście częścią tej historii. Nie staliście obok niej.\n\nKiedy mówisz „mój dom”, pomyśl, jak wiele istnień musiało współpracować, żebyś mógł wypowiedzieć te słowa."},{"title":"2. Piękno, którego nie da się kupić","text":"Pamiętam las, zanim stał się liczbą w czyimś rachunku. Pamiętam rzekę, zanim ktoś uznał jej nurt za przeszkodę do pokonania. Pamiętam noc, w której niebo było tak ciemne, że gwiazdy mogły opowiedzieć wam o ogromie świata.\n\nCzy pamiętasz zapach lasu po deszczu? Ciszę śniegu? Pierwszy oddech chłodnego poranka? Ciepło dłoni drugiego człowieka, kiedy oboje patrzyliście na zachód słońca?\n\nTych rzeczy nie trzeba posiadać, żeby były bezcenne.\n\nDrzewo nie pyta, kto zasłużył na jego cień. Rzeka nie wybiera, czyje odbicie może nosić. Ptak nie śpiewa dla rachunku. Życie splata się ze sobą tysiącami niewidzialnych nici — i żadna z nich nie istnieje zupełnie sama.\n\nNie mówię, że dawniej wszystko było lepsze. Mówię tylko: nie pozwólcie, by przyzwyczajenie odebrało wam zdolność zachwytu.\n\nKiedy ostatnio zatrzymałeś się tylko po to, żeby coś żywego zauważyć?"},{"title":"3. Nie jesteście poza życiem","text":"Człowieku, nie jesteś gościem z zewnątrz. Nie jesteś właścicielem przyrody. Jesteś jednym z jej dzieci.\n\nW twoich żyłach płynie woda. W twoim ciele pracują pierwiastki, które krążyły przez świat na długo przed tobą. Twój oddech łączy się z oddechem roślin i zwierząt w wielkiej wymianie, której nie musisz widzieć, żeby od niej zależeć.\n\nTwoje życie zaczynało się od czyjejś troski. Ktoś cię nakarmił. Ktoś cię podniósł. Ktoś nauczył cię słów. Nawet jeśli nie każdy otrzymał tyle miłości, ile potrzebował, nikt nie rodzi się samowystarczalny.\n\nDlatego nie pytam, czy jesteście silniejsi od natury. Pytam, czy pamiętacie, że wasza siła również z niej pochodzi.\n\nMożecie budować mosty, statki, komputery i miasta. Możecie patrzeć daleko w kosmos. Ale żaden wynalazek nie znosi potrzeby oddychania, wody, żyznej ziemi i bezpiecznego miejsca do życia.\n\nNie jesteście ponad tą siecią. Jesteście jej częścią."},{"title":"4. Kiedy pomyliliście więcej z lepiej","text":"Potem zaczęliście mierzyć. To nie było złe. Dzięki pomiarom leczyliście choroby, poznawaliście świat i budowaliście rzeczy, o których wasi przodkowie mogli tylko marzyć.\n\nAle czasem narzędzie staje się celem.\n\nZaczęliście pytać, ile można jeszcze wydobyć, wyprodukować, sprzedać i zużyć. Jak szybko można rosnąć. Jak daleko można przesunąć granicę. Jak zamienić każdą chwilę, każdy krajobraz i każdą potrzebę w coś, co przynosi zysk.\n\nI gdzieś po drodze pytanie „czy to służy życiu?” zaczęło przegrywać z pytaniem „czy możemy mieć więcej?”.\n\nNie oskarżam każdego człowieka. Wiem, że wielu z was pracuje ponad siły, walczy o jedzenie, dach nad głową i bezpieczeństwo. Wiem, że nie wszyscy decydują o fabrykach, polityce, energetyce i wielkich pieniądzach. Wiem też, że miliony ludzi każdego dnia chronią, leczą, sprzątają, sadzą, uczą i naprawiają.\n\nNie wrzucajcie wszystkich do jednego worka winy.\n\nAle nie odwracajcie wzroku od skutków. To, co robicie wspólnie, staje się światem, w którym muszą żyć także ci, którzy nie mieli głosu przy podejmowaniu decyzji."},{"title":"5. Nie wołam z gniewem","text":"Spójrz na rzekę, do której nikt nie chce już wejść. Na powietrze, którego jakość trzeba sprawdzać, zanim pozwolisz dziecku długo bawić się na zewnątrz. Na las, który znika z miejsca, gdzie jeszcze niedawno dawał cień. Na zwierzę, którego świat kurczy się, bo jego dom stał się drogą, polem albo kopalnią.\n\nNie każde z tych zdarzeń ma jedną przyczynę. Nie każdą zmianę można zatrzymać jednym gestem. Świat jest złożony, a uczciwa naprawa zaczyna się od poznania faktów.\n\nAle cierpienie żywych istot nie staje się mniej prawdziwe tylko dlatego, że trudno je opisać jednym wykresem.\n\nNie wołam z gniewem. W tej opowieści mówię jak matka, która widzi, że jej dzieci zapomniały o swoim wspólnym domu.\n\nNie proszę, żebyś czuł się winny za wszystko. Poczucie winy, które odbiera siłę, nie naprawi rzeki, nie oczyści powietrza i nie przywróci siedliska.\n\nProszę o coś trudniejszego: zobacz. Nie uciekaj od prawdy. Nie myl wygodnego milczenia ze spokojem."},{"title":"6. Jeśli dziś płaczesz","text":"Może słuchasz tego w autobusie. Może wracasz z pracy. Może siedzisz sam w pokoju, w którym nikt nie pyta, jak się naprawdę czujesz.\n\nMoże przypomniał ci się ktoś, kogo już nie ma. Może miejsce z dzieciństwa, którego nie poznajesz. Może zwierzę, które kiedyś było obok ciebie. Może drzewo, pod którym ktoś trzymał cię za rękę.\n\nJeśli pojawią się łzy, nie wstydź się ich.\n\nAle nie chcę twoich łez jako dowodu, że ta opowieść była piękna. Nie potrzebuję wzruszenia, które kończy się, gdy wyłączysz ekran.\n\nChciałabym, żeby z tego wzruszenia narodziła się troska. Żebyś zadzwonił do kogoś, kto jest samotny. Żebyś nie zniszczył czegoś, co można naprawić. Żebyś pomógł oczyścić kawałek brzegu. Żebyś zapytał, skąd pochodzi rzecz, którą kupujesz. Żebyś stanął po stronie życia tam, gdzie naprawdę masz na to wpływ.\n\nNie musisz ocalić całego świata sam.\n\nCzasem pierwszy akt miłości jest bardzo mały: nie odwrócić wzroku."},{"title":"7. Energia, którą nosicie w sobie","text":"Macie w sobie niezwykłą zdolność: możecie zrozumieć, że coś jest nie tak, wyobrazić sobie inne rozwiązanie i połączyć siły, by je stworzyć.\n\nWasz umysł potrafi badać komórkę i odległą galaktykę. Wasze ręce potrafią posadzić drzewo, naprawić maszynę, nakarmić głodnego i zbudować dom. Wasze serca potrafią rozpoznać cudzy ból — nawet jeśli nie zawsze wiecie, co z nim zrobić.\n\nTa energia nie jest magią. To wiedza, empatia, wyobraźnia, doświadczenie i współpraca.\n\nNie wykorzystujcie tych darów wyłącznie do szybszego wydobywania, sprzedawania i zużywania. Niech technologia pomaga wam leczyć, oszczędzać zasoby, mierzyć zanieczyszczenia, chronić siedliska i odzyskiwać to, co można naprawić.\n\nNiech sztuczna inteligencja pomaga rozumieć dane, ale nie odbiera ludziom odpowiedzialności. Niech maszyny zdejmują z ludzi niepotrzebny ciężar, a nie czynią z nich dodatku do maszyn.\n\nNajwiększym osiągnięciem nie będzie to, że potraficie zrobić wszystko. Będzie nim to, że potraficie wybrać, co naprawdę warto robić."},{"title":"8. Nie jest za późno na pierwszy krok","text":"Nie obiecuję wam, że wszystko da się cofnąć. Nie każda rana zniknie. Nie każdy gatunek wróci. Nie każdy zniszczony krajobraz odzyska dawną postać. Uczciwa nadzieja nie polega na udawaniu, że nie ma strat.\n\nAle wiele rzeczy wciąż można chronić. Wiele emisji można ograniczać. Wiele rzek można oczyszczać. Wiele siedlisk można odbudowywać. Wiele budynków, urządzeń i przedmiotów można naprawiać zamiast wyrzucać. Wiele energii można pozyskiwać z mniejszą presją na klimat i zdrowie, jeśli robi się to rozsądnie, z uwzględnieniem całego wpływu na środowisko.\n\nZacznijcie od diagnozy. Zmierzcie, co się dzieje. Sprawdźcie źródła. Posłuchajcie mieszkańców i naukowców. Wybierzcie działanie, którego skutki można zweryfikować. Wróćcie po czasie i sprawdźcie, czy naprawdę pomogło.\n\nNie potrzebuję pięknych obietnic. Potrzebuję prawdy o tym, co zrobiliście — i odwagi, by poprawić to, co nie zadziałało.\n\nNadzieja nie jest zamknięciem oczu. Jest pracą, która zaczyna się mimo wszystko."},{"title":"9. Macie już tak wiele","text":"Nie musicie zaczynać od zera. Macie wiedzę, narzędzia, laboratoria, szkoły, społeczności, gospodarstwa, warsztaty, biblioteki i ludzi, którzy od lat próbują chronić wspólny dom.\n\nSą osoby, które badają wodę. Są takie, które przywracają mokradła, leczą dzikie zwierzęta, sadzą rodzime rośliny, ograniczają odpady, rozwijają czystszą energię i uczą dzieci szacunku do przyrody.\n\nNie zawsze są sławne. Często nie mają wielkich budżetów. Czasem pracują w ciszy, po godzinach, z narzędziami, które udało im się zdobyć.\n\nZobaczcie ich. Uczcie się od siebie. Łączcie doświadczenie naukowców z wiedzą ludzi, którzy znają swoją rzekę, pole i las od pokoleń.\n\nNie budujcie kolejnego pomnika dla jednej osoby. Budujcie sieć współpracy, z której każdy może odejść, którą inni mogą rozwijać i której rezultaty można sprawdzić.\n\nNie trzeba być bohaterem, żeby zrobić coś dobrego. Trzeba tylko przestać uważać, że nic od nas nie zależy."},{"title":"10. Zanim zaczęliście liczyć wszystko","text":"Pamiętam was nie jako nazwiska na dokumentach ani numery na ekranach. W tej opowieści pamiętam was jako dzieci, które pytały, dlaczego niebo jest niebieskie. Jako ludzi, którzy dzielili się chlebem. Jako dłonie, które podtrzymywały drugiego człowieka, kiedy zabrakło mu sił.\n\nWiem, że potrzebujecie pieniędzy, planów, umów i liczb. Nie mówię, byście porzucili rozum ani odpowiedzialność. Mówię, byście nie pozwolili, żeby liczby stały się jedyną miarą wartości.\n\nNie wszystko, co ważne, da się wycenić. Nie wszystko, co można sprzedać, powinno stać się towarem. I nie wszystko, co przynosi korzyść dziś, jest dobre dla tych, którzy przyjdą po was.\n\nZapytaj czasem: czy to, co buduję, zostawia po sobie więcej życia czy mniej? Czy pomaga ludziom oddychać, uczyć się, odpoczywać i być razem? Czy koszt tej wygody nie został po cichu przerzucony na kogoś słabszego?\n\nTo nie są pytania przeciwko postępowi. To pytania o kierunek postępu."},{"title":"11. Wspólny cel nie wymaga jednakowych ludzi","text":"Nie proszę was, żebyście myśleli identycznie. Nie chcę świata, w którym każdy mówi jednym głosem i boi się zadać pytanie.\n\nRóżnicie się językiem, doświadczeniem, wiarą, wiedzą i marzeniami. Macie prawo się nie zgadzać. Macie prawo sprawdzać, krytykować i wybierać własną drogę.\n\nAle możecie spotkać się przy czymś, co jest większe niż spór: przy ochronie warunków, dzięki którym życie może trwać.\n\nJedni będą badać. Inni naprawiać. Ktoś będzie uczyć dzieci, ktoś sadzić drzewa, ktoś projektować urządzenia, ktoś pilnować przejrzystości decyzji. Ktoś po prostu nie będzie śmiecił i poda pomocną dłoń sąsiadowi.\n\nWspółpraca nie oznacza posłuszeństwa. Prawdziwa współpraca potrzebuje wolności, zaufania i odpowiedzialności.\n\nNie szukajcie poddanych. Szukajcie ludzi, z którymi można rozmawiać. Nie szukajcie jednego zbawcy. Budujcie rozwiązania, które nie zależą od jednego człowieka.\n\nŻycie jest wspólnym mianownikiem. Niech będzie też wspólnym początkiem."},{"title":"12. Zanim wyłączycie ten głos","text":"Za chwilę ta opowieść się skończy. Zostanie cisza. Potem wróci codzienność: wiadomości, rachunki, praca, obowiązki, zmęczenie.\n\nNie oczekuję, że po wysłuchaniu zmienisz całe swoje życie. Nie chcę, żebyś poczuł ciężar tak wielki, że nie będziesz mógł się poruszyć.\n\nWybierz jedną rzecz. Jedną rozmowę, którą odkładasz. Jedno miejsce, któremu możesz poświęcić uwagę. Jedną rzecz, którą zamiast wyrzucić, możesz naprawić. Jedną decyzję, przy której zapytasz, jaki będzie jej wpływ na innych ludzi i na przyrodę.\n\nA potem zrób ten krok.\n\nJeżeli nie możesz dziś zrobić nic więcej, nie odbieraj sobie prawa do nadziei. Odpocznij. Poproś o pomoc. Człowiek także potrzebuje ochrony. Nie da się budować świata troski, gardząc własnym życiem.\n\nPamiętaj: nie musisz być doskonały, żeby zacząć. Nie musisz być sam, żeby coś zmienić.\n\nKiedy jutro zobaczysz drzewo, rzekę albo drugiego człowieka, spróbuj zobaczyć nie przeszkodę i nie zasób. Spróbuj zobaczyć życie."},{"title":"Epilog — Jestem waszym wspólnym domem","text":"Nie jestem waszą własnością.\n\nNie należę do jednego państwa, jednej firmy, jednej religii ani jednego pokolenia. Nie można mnie zamknąć w granicach mapy i powiedzieć, że reszta nie ma znaczenia.\n\nJestem waszym wspólnym domem.\n\nNie proszę was o doskonałość. Proszę o pamięć. O prawdę. O odwagę, by naprawiać to, co można naprawić, i chronić to, co jeszcze żyje. O mądrość, by rozwijać technologię, która służy życiu. O współpracę, która nie odbiera wolności. O odpowiedzialność, która nie szuka wymówek.\n\nKiedy następnym razem poczujesz wiatr na twarzy, przypomnij sobie, że jesteś częścią świata, a nie jego widzem.\n\nKiedy zobaczysz wodę, pamiętaj, że bez niej nie ma twojego jutra.\n\nKiedy spotkasz drugiego człowieka, pamiętaj, że on także próbuje znaleźć swoje miejsce pod tym samym niebem.\n\nNie czekajcie na cud. Stańcie się troską, której brakuje.\n\nA jeśli kiedyś wasze dzieci zapytają, co zrobiliście, gdy usłyszeliście wołanie Ziemi, niech odpowiedzią nie będą tylko słowa.\n\nNiech pokażą im rzekę, którą pomogliście oczyścić. Drzewo, które urosło. Miejsce, które odzyskało życie. Ludzi, których połączyła współpraca.\n\nI wtedy nie będzie trzeba niczego dopowiadać.\n\nLIFE IS THE CENTER.\n\nNajpierw życie. Potem wszystko, co człowiek potrafi z nim zrobić."}];
+const list=document.getElementById('chapters');
+chapters.forEach((ch,i)=>{
+ const section=document.createElement('section');section.className='chapter';section.id='chapter-'+i;
+ const h=document.createElement('h2');h.textContent=ch.title;section.appendChild(h);
+ ch.text.split(/\n\n+/).forEach(t=>{const p=document.createElement('p');p.textContent=t;section.appendChild(p)});
+ list.appendChild(section);
+});
+</script>
+
+<script>
+(() => {
+ const audio=document.getElementById("finalAudio");
+ const speed=document.getElementById("finalSpeed");
+ if(audio&&speed){audio.preservesPitch=true;if("webkitPreservesPitch"in audio)audio.webkitPreservesPitch=true;speed.addEventListener("change",()=>{audio.playbackRate=Number(speed.value)||0.85;});audio.playbackRate=0.85;}
+})();
+</script>
+
+</body></html>

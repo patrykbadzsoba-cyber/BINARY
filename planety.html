@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e17">
+<link rel="manifest" href="neuro-open.webmanifest">
+<meta name="description" content="Interaktywne planetarium 3D NEURO LEAGUE OPEN. Obracaj planety, przybliżaj je i poznawaj ich opisy.">
+<title>NEURO COSMOS — Planetarium 3D</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEURO COSMOS">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{--space:#080d16;--panel:#111b28;--line:#34495a;--ink:#edf4f8;--soft:#b8c8d3;--ice:#9ed9e4;--pink:#e2a6c6}
+body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var(--space);color:var(--ink)}
+.planet-wrap{width:min(1180px,calc(100% - 36px));margin:auto}
+.planet-head{padding:64px 0 28px;max-width:850px}
+.planet-head h1{font:600 clamp(40px,7vw,72px)/1.02 'Space Grotesk',sans-serif;letter-spacing:-.055em;margin:16px 0}
+.planet-head p{max-width:760px;color:var(--soft);font-size:15px;line-height:1.85}
+.kicker{color:var(--ice);font-size:10px;letter-spacing:.19em;font-weight:700}
+.interaction-hint{display:flex;flex-wrap:wrap;gap:10px 20px;color:#d0dce4;font-size:12px;margin-top:20px}
+.interaction-hint span:before{color:var(--ice);content:"✦ ";margin-right:4px}
+.viewer-shell{border:1px solid #708b9c66;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1a2a3a,#080e18 72%);box-shadow:0 24px 90px #0007}
+.viewer-top{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px 20px;border-bottom:1px solid #ffffff16}
+.viewer-top strong{font:600 15px 'Space Grotesk',sans-serif;letter-spacing:.04em}
+.viewer-status{color:#a9c2d0;font-size:11px}
+#planetCanvas{height:clamp(330px,52vw,590px);width:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#planetCanvas:active{cursor:grabbing}
+.viewer-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;padding:13px 16px 17px;border-top:1px solid #ffffff16}
+.viewer-controls button{border:1px solid #61798a88;border-radius:999px;background:#1a2938;color:#eaf3f7;padding:10px 15px;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.viewer-controls button:hover{border-color:var(--ice);background:#22384a}
+.viewer-controls button[aria-pressed=true]{background:#23424d;border-color:#a0dce5}
+.viewer-controls button:focus-visible,.planet-choice:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.viewer-controls .zoom-readout{min-width:70px;text-align:center;color:#b6c8d4;font-size:11px}
+.planet-selector{display:flex;gap:9px;overflow-x:auto;padding:17px 1px 8px;scrollbar-width:thin;scrollbar-color:#587184 transparent}
+.planet-choice{flex:0 0 auto;min-width:104px;border:1px solid #53697a88;border-radius:12px;padding:10px 13px;background:#121d29;color:#e7eff4;text-align:left;cursor:pointer}
+.planet-choice[aria-pressed=true]{border-color:var(--ice);background:#1c3442;box-shadow:inset 0 0 0 1px #9ed9e433}
+.planet-choice b{display:block;font:600 14px 'Space Grotesk',sans-serif}
+.planet-choice small{display:block;color:#a9bbc7;font-size:10px;margin-top:4px}
+.description-panel{margin:22px 0 52px;padding:clamp(22px,4vw,38px);border:1px solid #62798a77;border-radius:18px;background:linear-gradient(140deg,#142332,#0e1722)}
+.description-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}
+.description-header h2{font:600 clamp(28px,4vw,42px)/1.1 'Space Grotesk',sans-serif;margin:8px 0}
+.planet-subtitle{color:var(--ice);font-size:12px}
+.planet-description{max-width:900px;color:#d1dce4;font-size:15px;line-height:1.95;margin:17px 0 22px}
+.fact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.fact{padding:14px;border:1px solid #526a7a88;border-radius:12px;background:#0b1520}
+.fact b{display:block;color:var(--ice);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.fact span{font-size:13px;line-height:1.5}
+.planet-extra{padding:16px 18px;border-left:2px solid var(--pink);background:#e2a6c60b;border-radius:0 10px 10px 0;color:#d3dfe6;font-size:13px;line-height:1.85}
+.source-line{font-size:11px;color:#9fb2bf;margin-top:18px;line-height:1.7}
+.source-line a{color:#b9e3eb;text-decoration:underline;text-underline-offset:3px}
+.viewer-error{display:none;padding:45px 25px;text-align:center;color:#f0d7d7;line-height:1.7}
+@media(max-width:620px){.planet-wrap{width:calc(100% - 24px)}.planet-head{padding-top:44px}.viewer-top{align-items:flex-start;flex-direction:column;gap:5px}#planetCanvas{height:370px}.fact-grid{grid-template-columns:1fr}.planet-choice{min-width:92px;padding:9px 11px}.viewer-controls button{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.viewer-controls button{transition:none}}
+
+.selector-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:24px 0 8px;color:#a9dce5;font-size:11px;letter-spacing:.16em;font-weight:700}
+.selector-heading small{color:#aebdc8;font-size:11px;letter-spacing:0;font-weight:400}
+.planet-selector{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px;overflow:visible;padding:12px 0 8px}
+.planet-choice{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;text-align:center;min-height:138px}
+.planet-thumb{display:block;width:64px;height:64px;flex:0 0 64px;border-radius:50%;object-fit:cover;background:#273747;box-shadow:inset -9px -7px 13px #0008,0 7px 18px #0006}
+.planet-choice b{font-size:13px}
+.planet-choice small{font-size:10px}
+@media(max-width:900px){.planet-selector{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:540px){.selector-heading{align-items:flex-start;flex-direction:column;gap:5px}.planet-selector{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.planet-choice{min-height:122px}.planet-thumb{width:58px;height:58px}}
+
+.saturn-photo-section{margin:0 0 64px;padding:clamp(22px,4vw,38px);border:1px solid #526a7a88;border-radius:18px;background:linear-gradient(140deg,#131f2b,#0c141e)}
+.saturn-photo-section h2{font:600 clamp(25px,4vw,38px)/1.12 'Space Grotesk',sans-serif;margin:12px 0}
+.saturn-photo-section>p{color:#bdcbd5;font-size:13px;line-height:1.8;max-width:800px}
+.saturn-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:20px}
+.saturn-photo{display:block;overflow:hidden;border-radius:13px;border:1px solid #526a7a88;background:#0b111a;color:#edf4f8;text-decoration:none}
+.saturn-photo img{display:block;width:100%;height:260px;object-fit:contain;background:#03060a}
+.saturn-photo span{display:block;padding:13px 15px}
+.saturn-photo b{display:block;font-size:13px}
+.saturn-photo small{display:block;margin-top:5px;color:#aebfca;font-size:11px}
+.saturn-photo-credit{font-size:11px!important;color:#9fb2bf!important}
+.saturn-photo-credit a{color:#b9e3eb}
+@media(max-width:650px){.saturn-photo-grid{grid-template-columns:1fr}.saturn-photo img{height:220px}}
+
+/* NEURO COSMOS — expanded explorer */
+.planet-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;overflow:visible;padding:16px 0 10px}
+.planet-choice{min-height:148px;border-radius:15px;background:linear-gradient(150deg,#172839,#0d1722);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.planet-choice:hover{transform:translateY(-3px);border-color:#9ed9e4;background:linear-gradient(150deg,#20394d,#101e2b)}
+.planet-thumb{width:78px;height:78px;flex-basis:78px;box-shadow:inset -12px -9px 18px #0009,0 9px 24px #0008}
+@media(max-width:900px){.planet-selector{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:540px){.planet-selector{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.planet-choice{min-height:136px}.planet-thumb{width:68px;height:68px;flex-basis:68px}}
+.planet-thumb-fallback{display:grid;place-items:center;font-size:25px;border-radius:50%;width:64px;height:64px;flex:0 0 64px;box-shadow:inset -9px -7px 13px #0008,0 7px 18px #0006;border:1px solid #ffffff22}
+.viewer-controls label{font-size:11px;color:#b9cbd6;display:flex;align-items:center;gap:8px}
+.viewer-controls select{border:1px solid #61798a88;border-radius:999px;background:#172636;color:#eff8fb;padding:9px 12px;font:600 12px 'DM Sans',sans-serif}
+.viewer-install{border:1px solid #00d4ff66;border-radius:999px;background:#0c2a38;color:#c8f5ff;padding:9px 13px;font-size:11px;font-weight:700;cursor:pointer}
+.data-status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 15px;border-top:1px solid #ffffff12;color:#b6c7d1;font-size:11px}
+.data-dot{width:7px;height:7px;border-radius:50%;background:#64e4b1;box-shadow:0 0 12px #64e4b1}
+.deep-explorer{margin:26px 0 54px;padding:clamp(20px,4vw,34px);border:1px solid #536c7d88;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#00d4ff12,transparent 40%),linear-gradient(145deg,#111e2b,#0b121c)}
+.deep-explorer h2{font:600 clamp(26px,4vw,38px)/1.1 'Space Grotesk',sans-serif;margin:10px 0}
+.deep-explorer>p{max-width:850px;color:#b9c8d2;font-size:13px;line-height:1.8}
+.deep-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.deep-card{min-width:0;border:1px solid #536c7d66;border-radius:12px;background:#09131e;padding:15px}
+.deep-card b{display:block;color:#a9e5ee;font-size:12px;margin-bottom:7px}
+.deep-card p{color:#b9c8d2;font-size:11px;line-height:1.7;margin:0}
+.nasa-gallery[hidden]{display:none!important}.nasa-gallery{margin:0 0 56px;padding:clamp(20px,4vw,34px);border:1px solid #536c7d88;border-radius:18px;background:linear-gradient(145deg,#101c29,#0a111b)}
+.nasa-gallery-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.nasa-gallery h2{font:600 clamp(25px,4vw,36px)/1.1 'Space Grotesk',sans-serif;margin:10px 0}
+.nasa-gallery p{color:#b8c8d2;font-size:12px;line-height:1.8;max-width:780px}
+.nasa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:18px}
+.nasa-item{display:block;min-width:0;border:1px solid #536c7d66;border-radius:11px;overflow:hidden;background:#070d15;color:#edf4f8}
+.nasa-item img{width:100%;height:190px;display:block;object-fit:cover;background:#080d16}
+.nasa-item span{display:block;padding:11px 12px}
+.nasa-item b{display:block;font-size:11px;line-height:1.5}
+.nasa-item small{display:block;color:#9fb3c0;font-size:10px;margin-top:5px}
+.nasa-loading,.nasa-empty{padding:22px;border:1px dashed #587184;border-radius:10px;color:#b7c8d2;font-size:12px}
+.source-hub{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.source-hub a{font-size:11px;color:#c4eff5;border:1px solid #6e9aab66;border-radius:999px;padding:9px 12px}
+.source-hub a:hover{background:#193444}
+.provenance-note{font-size:10px!important;color:#8fa3b1!important;margin-top:15px!important}
+@media(max-width:760px){.deep-grid{grid-template-columns:1fr}.nasa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nasa-item img{height:150px}}
+@media(max-width:480px){.nasa-grid{grid-template-columns:1fr}.nasa-item img{height:190px}.viewer-controls label{width:100%;justify-content:center}}
+
+.viewer-mode-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.viewer-mode{border:1px solid #647b8b66;border-radius:999px;background:#101d2a;color:#c4d1dc;padding:9px 13px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
+.viewer-mode.active{background:linear-gradient(120deg,#153c50,#26364b);border-color:#7ad8e9;color:#fff;box-shadow:0 0 18px #00d4ff20}
+@media(max-width:760px){.viewer-top{flex-wrap:wrap;gap:10px}.viewer-mode-actions{order:3;width:100%}.viewer-status{margin-left:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="index.html"><span class="brand-mark">N<span>·</span></span><span class="brand-name">NEURO LEAGUE <b>OPEN</b></span></a>
+<nav><a href="index.html">Strona główna</a><a href="#planetarium">Planetarium 3D</a><a href="gwiazdy.html">Gwiazdy · Stellar Explorer</a><a href="#opis">Opis planety</a></nav>
+</header>
+<main class="planet-wrap">
+<section class="planet-head">
+<div class="kicker">INTERAKTYWNA PODRÓŻ · UKŁAD SŁONECZNY</div>
+<h1>Dotknij kosmosu.<br><span class="gradient-text">Poznaj każdy świat.</span></h1>
+<p>To już nie jest płaski obrazek. Każda planeta jest modelem 3D, który obraca się w przestrzeni. Możesz chwycić ją myszką lub palcem, obejrzeć z każdej strony, przybliżyć i oddalić. Wybierz planetę, a jej opis i najważniejsze informacje znajdziesz bezpośrednio pod modelem.</p>
+<div class="interaction-hint"><span>Jeden palec / przeciągnij — obracanie</span><span>Dwa palce / kółko myszy — przybliżanie</span><span>Automatyczny obrót — można zatrzymać</span></div>
+</section>
+<section id="planetarium" class="viewer-shell" aria-label="Interaktywny model planety w trzech wymiarach">
+<div class="viewer-top"><strong id="viewerName">ZIEMIA · MODEL 3D</strong><div class="viewer-mode-actions"><button type="button" id="solarMode" class="viewer-mode active" aria-pressed="true">Układ Słoneczny</button><button type="button" id="galaxyMode" class="viewer-mode" aria-pressed="false">Droga Mleczna 360°</button></div><span class="viewer-status" id="viewerStatus">Ładowanie sceny 3D…</span></div>
+<canvas id="planetCanvas" tabindex="0" aria-label="Model planety 3D. Przeciągnij, aby obracać."></canvas>
+<div class="viewer-error" id="viewerError">Nie udało się uruchomić grafiki 3D w tej przeglądarce. Spróbuj włączyć obsługę WebGL lub otworzyć stronę w innej przeglądarce.</div>
+<div class="viewer-controls">
+<button type="button" id="rotateToggle" aria-pressed="true">Ⅱ Zatrzymaj obrót</button>
+<button type="button" id="zoomIn" aria-label="Przybliż planetę">＋ Przybliż</button>
+<button type="button" id="zoomOut" aria-label="Oddal planetę">− Oddal</button>
+<button type="button" id="resetView">↺ Widok początkowy</button>
+<label for="textureQuality">Jakość mapy <select id="textureQuality"><option value="max" selected>Najwyższa dostępna</option><option value="standard">Standard · 2K</option><option value="lite">Lekka · 1K</option></select></label>
+<button type="button" class="viewer-install" id="installApp" hidden>＋ Zainstaluj aplikację</button>
+<span class="zoom-readout" id="zoomReadout">POZIOM 1×</span>
+</div>
+</section>
+<div class="selector-heading"><span>WYBIERZ ŚWIAT</span><small>Każda karta otwiera własny obracający się glob</small></div>
+<div class="planet-selector" role="group" aria-label="Wybierz jedną z ośmiu planet">
+<button class="planet-choice" type="button" data-select="mercury" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_mercury.jpg" alt=""><b>Merkury</b><small>01 · Skalista</small></button>
+<button class="planet-choice" type="button" data-select="venus" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_venus_surface.jpg" alt=""><b>Wenus</b><small>02 · Skalista</small></button>
+<button class="planet-choice" type="button" data-select="earth" aria-pressed="true"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_earth_daymap.jpg" alt=""><b>Ziemia</b><small>03 · Nasz dom</small></button>
+<button class="planet-choice" type="button" data-select="mars" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_mars.jpg" alt=""><b>Mars</b><small>04 · Skalista</small></button>
+<button class="planet-choice" type="button" data-select="jupiter" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_jupiter.jpg" alt=""><b>Jowisz</b><small>05 · Gazowy olbrzym</small></button>
+<button class="planet-choice" type="button" data-select="saturn" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_saturn.jpg" alt=""><b>Saturn</b><small>06 · Pierścienie</small></button>
+<button class="planet-choice" type="button" data-select="uranus" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_uranus.jpg" alt=""><b>Uran</b><small>07 · Lodowy olbrzym</small></button>
+<button class="planet-choice" type="button" data-select="neptune" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_neptune.jpg" alt=""><b>Neptun</b><small>08 · Lodowy olbrzym</small></button>
+</div>
+<section id="opis" class="description-panel" aria-live="polite">
+<div class="description-header"><div><div class="kicker">WYBRANY ŚWIAT · KARTA WIEDZY</div><h2 id="planetTitle">Ziemia</h2><div class="planet-subtitle" id="planetSubtitle">Trzecia planeta od Słońca · nasz dom</div></div></div>
+<p class="planet-description" id="planetDescription">Ziemia ma ciekłą wodę na powierzchni, atmosferę bogatą w azot i tlen oraz temperatury, które umożliwiają istnienie znanych nam ekosystemów. To jedyny świat, na którym potwierdziliśmy istnienie życia.</p>
+<div class="fact-grid" id="factGrid"></div>
+<div class="planet-extra" id="planetExtra"></div>
+
+
+</section>
+
+</section>
+
+</section>
+
+<section class="deep-explorer" aria-label="Źródła danych i materiałów">
+<div class="kicker">DLA DOCIEKLIWYCH · ŹRÓDŁA I DANE</div>
+<h2>Chcesz zobaczyć więcej?</h2>
+<p>Podstawowe planety są dostępne od razu w planetarium. Poniższe zewnętrzne archiwa są opcjonalne — otwierają się dopiero, gdy sam wybierzesz źródło.</p>
+<div class="source-hub">
+<a href="https://www.spitzer.caltech.edu/explore/glimpse360" target="_blank" rel="noopener noreferrer">Droga Mleczna 360° · NASA Spitzer GLIMPSE ↗</a>
+<a href="https://svs.gsfc.nasa.gov/12021/" target="_blank" rel="noopener noreferrer">Jowisz · globalne mapy Hubble ↗</a>
+<a href="https://svs.gsfc.nasa.gov/30348" target="_blank" rel="noopener noreferrer">Saturn · mozaika Cassini ↗</a>
+<a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Mapy planetarne · Solar System Scope ↗</a>
+<a href="https://science.nasa.gov/photojournal/galleries/" target="_blank" rel="noopener noreferrer">Zdjęcia misji · NASA Photojournal ↗</a>
+<a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">Planety · NASA ↗</a>
+<a href="https://maps.jpl.nasa.gov/tmaps/" target="_blank" rel="noopener noreferrer">Mapy planetarne · NASA/JPL ↗</a>
+<a href="https://planetarydata.nasa.gov/" target="_blank" rel="noopener noreferrer">Dane naukowe · NASA PDS ↗</a>
+<a href="https://astrogeology.usgs.gov/search" target="_blank" rel="noopener noreferrer">Mapy geologiczne · USGS ↗</a>
+<a href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener noreferrer">Układ Słoneczny 3D · NASA Eyes ↗</a>
+</div>
+<p class="provenance-note">Mapy Solar System Scope są udostępniane na licencji CC BY 4.0. Część obszarów jest uzupełniona rekonstrukcją, a mapy gazowych olbrzymów są reprezentacją zmiennej atmosfery. Rozdzielczość tekstury jest ograniczana wyłącznie do możliwości urządzenia.</p>
+</section>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+let galaxySphere=null,galaxyTexture=null,galaxyModeActive=false,selectorDisplay='',selectorHeadingDisplay='',descriptionDisplay='';
+
+const data={
+mercury:{name:'Merkury',subtitle:'Pierwsza planeta od Słońca · planeta skalista',description:'Merkury krąży najbliżej Słońca i jest najmniejszą planetą Układu Słonecznego. Jego powierzchnia jest mocno pokryta kraterami. Prawie nie ma atmosfery, która mogłaby zatrzymywać ciepło, dlatego temperatury między oświetloną i nocną stroną bardzo się różnią.',facts:[['Pozycja','1. od Słońca'],['Rok','88 dni ziemskich'],['Typ','Skalista']],extra:'Merkury nie ma naturalnych księżyców. Mimo że jest najbliżej Słońca, nie jest najgorętszą planetą — tę rolę ma Wenus dzięki bardzo silnemu efektowi cieplarnianemu.',color:'#99958b',size:.39,kind:'rock'},
+venus:{name:'Wenus',subtitle:'Druga planeta od Słońca · planeta skalista',description:'Wenus jest podobna rozmiarem do Ziemi, ale jej warunki powierzchniowe są skrajnie nieprzyjazne. Gęsta atmosfera, zdominowana przez dwutlenek węgla, zatrzymuje ciepło. Powierzchnię skrywają grube warstwy chmur, a ciśnienie przy gruncie jest ogromne.',facts:[['Pozycja','2. od Słońca'],['Rok','225 dni ziemskich'],['Typ','Skalista']],extra:'Wenus jest najgorętszą planetą Układu Słonecznego. Jej bardzo powolny obrót odbywa się w kierunku przeciwnym do obrotu większości planet.',color:'#d9ad72',size:.95,kind:'cloud'},
+earth:{name:'Ziemia',subtitle:'Trzecia planeta od Słońca · nasz dom',description:'Ziemia ma ciekłą wodę na powierzchni, atmosferę bogatą w azot i tlen oraz temperatury, które umożliwiają istnienie znanych nam ekosystemów. To jedyny świat, na którym potwierdziliśmy istnienie życia. Oceany, gleby, atmosfera i różnorodność biologiczna tworzą połączony system podtrzymujący życie.',facts:[['Pozycja','3. od Słońca'],['Rok','365,25 dnia'],['Księżyc','1 naturalny']],extra:'Ziemia nie jest tylko miejscem zamieszkania człowieka. Jesteśmy częścią jej biosfery i zależymy od stabilności klimatu, obiegu wody, zdrowych gleb i sieci życia. Ochrona planety oznacza ochronę warunków, od których zależy nasze wspólne istnienie.',color:'#2679c9',size:1,kind:'earth'},
+mars:{name:'Mars',subtitle:'Czwarta planeta od Słońca · planeta skalista',description:'Mars to chłodny, pustynny świat o cienkiej atmosferze. Jego rdzawy kolor pochodzi od związków żelaza w pyle i skałach. Na powierzchni znajdują się ogromne wulkany, kaniony i ślady dawnych przepływów wody. Dziś woda występuje tam głównie w postaci lodu.',facts:[['Pozycja','4. od Słońca'],['Rok','687 dni ziemskich'],['Księżyce','2']],extra:'Mars jest jednym z głównych celów badań planetarnych. Łaziki i orbitery szukają śladów dawnego środowiska, które mogło sprzyjać życiu mikrobiologicznemu — nie znaleziono jednak potwierdzenia życia na Marsie.',color:'#bd6041',size:.53,kind:'mars'},
+jupiter:{name:'Jowisz',subtitle:'Piąta planeta od Słońca · gazowy olbrzym',description:'Jowisz jest największą planetą Układu Słonecznego. Nie ma stałej powierzchni podobnej do ziemskiej — jego widoczne warstwy to rozległa atmosfera z pasami chmur i potężnymi burzami. Najbardziej znanym układem burzowym jest Wielka Czerwona Plama.',facts:[['Pozycja','5. od Słońca'],['Rok','około 11,9 roku'],['Typ','Gazowy olbrzym']],extra:'Jowisz ma liczne księżyce, w tym Europę, pod której lodową skorupą może znajdować się ocean ciekłej wody. To jeden z powodów, dla których system Jowisza jest ważnym celem badań astrobiologicznych.',color:'#c69d78',size:2.7,kind:'jupiter'},
+saturn:{name:'Saturn',subtitle:'Szósta planeta od Słońca · gazowy olbrzym',description:'Saturn jest drugim co do wielkości gazowym olbrzymem. Jego pierścienie zbudowane są głównie z cząstek lodu, pyłu i skalnych odłamków. Choć z daleka wyglądają jak jednolite obręcze, składają się z ogromnej liczby osobnych fragmentów.',facts:[['Pozycja','6. od Słońca'],['Rok','około 29,4 roku'],['Typ','Gazowy olbrzym']],extra:'Księżyc Saturna, Enceladus, wyrzuca w przestrzeń strumienie materii z podpowierzchniowego oceanu. Tytan ma gęstą atmosferę i jeziora ciekłych węglowodorów. Oba światy są wyjątkowo interesujące dla nauki.',color:'#cbb58d',size:2.25,kind:'saturn'},
+uranus:{name:'Uran',subtitle:'Siódma planeta od Słońca · lodowy olbrzym',description:'Uran jest lodowym olbrzymem o niebieskozielonym kolorze, który wiąże się z obecnością metanu w atmosferze. Jego oś obrotu jest silnie przechylona, przez co planeta obraca się jakby toczyła się po orbicie.',facts:[['Pozycja','7. od Słońca'],['Rok','około 84 lata'],['Typ','Lodowy olbrzym']],extra:'Silne nachylenie osi Urana powoduje bardzo długie sezony. Każdy biegun przez znaczną część obiegu doświadcza wieloletniego dnia lub nocy.',color:'#8bcbd1',size:1.55,kind:'uranus'},
+neptune:{name:'Neptun',subtitle:'Ósma planeta od Słońca · lodowy olbrzym',description:'Neptun jest najdalszą z ośmiu planet Układu Słonecznego. To lodowy olbrzym o głębokim niebieskim kolorze i dynamicznej atmosferze. W jego chmurach obserwuje się bardzo silne wiatry i zmienne układy burzowe.',facts:[['Pozycja','8. od Słońca'],['Rok','około 165 lat'],['Typ','Lodowy olbrzym']],extra:'Neptun potrzebuje około 165 lat ziemskich, by okrążyć Słońce. Od jego odkrycia w 1846 roku do pierwszego pełnego obiegu minęło ponad 160 lat.',color:'#315fbd',size:1.5,kind:'neptune'},
+
+moon:{name:'Księżyc',subtitle:'Naturalny satelita Ziemi · świat skalisty',description:'Księżyc jest jedynym naturalnym satelitą Ziemi. Jego powierzchnię tworzą stare wyżyny, rozległe bazaltowe morza, kratery uderzeniowe i obszary stale zacienione w pobliżu biegunów. Dane z misji LRO pozwalają tworzyć mapy topografii i oświetlenia o bardzo wysokiej rozdzielczości.',facts:[['Średnica','3474 km'],['Odległość średnia','384 400 km'],['Doba słoneczna','29,5 dnia ziemskiego']],extra:'Najdokładniejsze publiczne mapy topografii i obrazowania Księżyca pochodzą m.in. z Lunar Reconnaissance Orbiter. W wysokich szerokościach geograficznych występują kratery, których dna pozostają w trwałym cieniu.',color:'#aaaeb5',size:.62,kind:'rock'},
+io:{name:'Io',subtitle:'Księżyc Jowisza · najbardziej aktywny wulkanicznie świat',description:'Io jest skalistym księżycem Jowisza ogrzewanym przez siły pływowe. Na jego powierzchni znajdują się setki wulkanów, rozległe równiny siarkowe i zmieniające się osady erupcyjne.',facts:[['Średnica','3643 km'],['Orbita','1,77 dnia'],['Cechy','Aktywny wulkanizm']],extra:'Kolory Io są związane z siarką i związkami siarki. Powierzchnia jest geologicznie młoda i stale odnawiana przez erupcje.',color:'#d7b44e',size:.64,kind:'rock'},
+europa:{name:'Europa',subtitle:'Księżyc Jowisza · lodowa skorupa i ocean pod powierzchnią',description:'Europa ma jasną lodową powierzchnię przeciętą ciemnymi liniami i grzbietami. Pomiary pola magnetycznego i geologii wskazują na obecność słonego oceanu pod lodową skorupą.',facts:[['Średnica','3122 km'],['Orbita','3,55 dnia'],['Szczególna cecha','Ocean pod lodem']],extra:'Europa jest jednym z najważniejszych celów badań astrobiologicznych. Obecność oceanu jest silnie wspierana przez dane, ale nie oznacza odkrycia życia.',color:'#c8b69b',size:.55,kind:'rock'},
+ganymede:{name:'Ganimedes',subtitle:'Księżyc Jowisza · największy księżyc Układu Słonecznego',description:'Ganimedes jest większy od Merkurego. Ma lodową i skalistą budowę, zróżnicowaną powierzchnię oraz własne pole magnetyczne. Pod jego skorupą może znajdować się głęboki ocean.',facts:[['Średnica','5268 km'],['Orbita','7,15 dnia'],['Cechy','Własne pole magnetyczne']],extra:'Ganimedes jest jedynym znanym księżycem z własną magnetosferą. Misja JUICE ESA bada jego środowisko i pozostałe duże księżyce Jowisza.',color:'#8d877e',size:.78,kind:'rock'},
+callisto:{name:'Kallisto',subtitle:'Księżyc Jowisza · pradawna powierzchnia kraterowa',description:'Kallisto jest silnie pokryta kraterami i zachowuje zapis bardzo długiej historii zderzeń w zewnętrznym Układzie Słonecznym. Jej wnętrze może zawierać warstwę ciekłej wody.',facts:[['Średnica','4821 km'],['Orbita','16,69 dnia'],['Cechy','Bardzo stara powierzchnia']],extra:'Wielopierścieniowe baseny uderzeniowe Valhalla i Asgard należą do najbardziej rozpoznawalnych struktur na Kallisto.',color:'#82756a',size:.72,kind:'rock'},
+titan:{name:'Tytan',subtitle:'Księżyc Saturna · gęsta atmosfera i jeziora węglowodorów',description:'Tytan jest jedynym księżycem z gęstą atmosferą. Na powierzchni występują jeziora, rzeki i morza ciekłego metanu oraz etanu. Pod lodową skorupą może istnieć ocean wody.',facts:[['Średnica','5150 km'],['Orbita','15,95 dnia'],['Atmosfera','Głównie azot']],extra:'Sonda Huygens wylądowała na Tytanie w 2005 roku. Radar Cassini odsłonił sieć jezior i mórz w pobliżu biegunów.',color:'#c28d4c',size:.76,kind:'cloud'},
+enceladus:{name:'Enceladus',subtitle:'Księżyc Saturna · gejzery i ocean pod lodem',description:'Enceladus jest niewielkim, bardzo jasnym księżycem. Z pęknięć w pobliżu południowego bieguna wyrzucane są strumienie pary wodnej i ziaren lodu, pochodzące z podpowierzchniowego oceanu.',facts:[['Średnica','504 km'],['Orbita','1,37 dnia'],['Cechy','Aktywne gejzery']],extra:'Cassini wykryła w pióropuszach wodę, sole i związki organiczne. To mocny argument za aktywnym oceanem, ale nie dowód istnienia organizmów.',color:'#e5e9e9',size:.29,kind:'rock'},
+triton:{name:'Triton',subtitle:'Największy księżyc Neptuna · orbita wsteczna',description:'Triton porusza się wokół Neptuna w kierunku przeciwnym do obrotu planety. Ma lodową powierzchnię, bardzo cienką atmosferę azotową i ślady aktywności kriowulkanicznej.',facts:[['Średnica','2707 km'],['Orbita','5,88 dnia wstecznie'],['Cechy','Lodowe gejzery']],extra:'Voyager 2 zaobserwował ciemne smugi związane z pióropuszami azotu. Triton może być przechwyconym obiektem z Pasa Kuipera.',color:'#bca4a0',size:.48,kind:'rock'},
+phobos:{name:'Fobos',subtitle:'Wewnętrzny księżyc Marsa · mały świat o nieregularnym kształcie',description:'Fobos jest niewielkim, nieregularnym księżycem Marsa. Jego powierzchnia jest pokryta kraterami, a największym z nich jest Stickney. Orbita Fobosa stopniowo zbliża się do Marsa.',facts:[['Średnica średnia','22 km'],['Orbita','7 godz. 39 min'],['Cechy','Krater Stickney']],extra:'Fobos obiega Marsa szybciej, niż planeta obraca się wokół własnej osi, dlatego na marsjańskim niebie wschodzi na zachodzie.',color:'#827568',size:.22,kind:'rock'},
+deimos:{name:'Deimos',subtitle:'Zewnętrzny księżyc Marsa · mały i silnie pokryty pyłem',description:'Deimos jest mniejszym i bardziej odległym z dwóch księżyców Marsa. Ma nieregularny kształt, łagodniej wyglądającą powierzchnię i warstwę drobnego regolitu.',facts:[['Średnica średnia','12 km'],['Orbita','30 godz. 18 min'],['Cechy','Nieregularny kształt']],extra:'Deimos jest tak mały, że jego grawitacja jest bardzo słaba. Materiał wyrzucony podczas uderzeń może łatwo opuszczać jego powierzchnię.',color:'#9a8c7b',size:.16,kind:'rock'},
+ceres:{name:'Ceres',subtitle:'Planeta karłowata · największy obiekt pasa planetoid',description:'Ceres jest największym ciałem w pasie planetoid między Marsem a Jowiszem. Ma zróżnicowaną powierzchnię, jasne osady w kraterach i oznaki obecności uwodnionych minerałów.',facts:[['Średnica','około 940 km'],['Obieg Słońca','4,6 roku'],['Klasyfikacja','Planeta karłowata']],extra:'Sonda Dawn wykryła jasne osady soli w kraterze Occator. Ceres jest ważnym obiektem do badań historii wody w wewnętrznym Układzie Słonecznym.',color:'#a59b8d',size:.32,kind:'rock'},
+eris:{name:'Eris',subtitle:'Planeta karłowata · odległy obiekt dysku rozproszonego',description:'Eris jest masywnym, odległym obiektem transneptunowym. Jej odkrycie przyczyniło się do ponownego zdefiniowania pojęcia planety i klasyfikacji Plutona.',facts:[['Średnica','około 2326 km'],['Obieg Słońca','około 557 lat'],['Księżyc','Dysnomia']],extra:'Eris nie została sfotografowana z bliska przez sondę kosmiczną. Jej model wizualny jest więc rekonstrukcją opartą na dostępnych pomiarach, a nie szczegółową mapą powierzchni.',color:'#b9b8b2',size:.38,kind:'rock'}
+,
+pluto:{name:'Pluton',subtitle:'Planeta karłowata · Pas Kuipera',description:'Pluton jest niewielkim, lodowym światem położonym w Pasie Kuipera za orbitą Neptuna. Ma góry z lodu wodnego, równiny z zamarzniętego azotu i cienką atmosferę, która zmienia się wraz z jego odległością od Słońca.',facts:[['Klasyfikacja','Planeta karłowata'],['Rok','248 lat ziemskich'],['Księżyce','5 znanych']],extra:'W 2006 roku Międzynarodowa Unia Astronomiczna sklasyfikowała Plutona jako planetę karłowatą. Misja New Horizons pokazała złożony krajobraz tego odległego świata.',color:'#b58c75',size:.3,kind:'pluto'}
+};
+
+const canvas=document.getElementById('planetCanvas');
+const status=document.getElementById('viewerStatus');
+const errorBox=document.getElementById('viewerError');
+let renderer,scene,camera,controls,planetGroup,currentMesh,currentKey='earth',ringMesh,glowMesh,autoRotate=true,frameId,saturnMoons=[],saturnOrbitGroup=null;
+let activeTexture=null;
+const textureUrls={
+ moon:'https://edu.solarsystemscope.com/textures/download/2k_moon.jpg',
+ titan:'https://edu.solarsystemscope.com/textures/download/2k_titan.jpg',
+ mercury:'https://play.solarsystemscope.com/textures/download/8k_mercury.jpg',
+ venus:'https://play.solarsystemscope.com/textures/download/8k_venus_surface.jpg',
+ earth:'https://play.solarsystemscope.com/textures/download/8k_earth_daymap.jpg',
+ mars:'https://play.solarsystemscope.com/textures/download/8k_mars.jpg',
+ jupiter:'https://svs.gsfc.nasa.gov/vis/a010000/a012000/a012021/Hubble_Jupiter_color_global_map_2015a.tif',
+ saturn:'https://play.solarsystemscope.com/textures/download/8k_saturn.jpg',
+ uranus:'https://edu.solarsystemscope.com/textures/download/2k_uranus.jpg',
+ neptune:'https://edu.solarsystemscope.com/textures/download/2k_neptune.jpg',
+ pluto:'https://science.nasa.gov/wp-content/uploads/2023/09/pluto_color_mapmosaic.jpg'
+};
+let qualityMode='max';
+const textureLoader=new THREE.TextureLoader();
+textureLoader.setCrossOrigin('anonymous');
+async function loadNASAPlanetaryTiff(url){
+ const mod=await import('https://cdn.jsdelivr.net/npm/utif@3.1.0/+esm'),UTIF=mod.default||mod;
+ const response=await fetch(url);if(!response.ok)throw new Error('NASA map HTTP '+response.status);
+ const buffer=await response.arrayBuffer(),ifds=UTIF.decode(buffer);if(!ifds?.length)throw new Error('Invalid NASA TIFF map');
+ UTIF.decodeImage(buffer,ifds[0]);const w=ifds[0].width,h=ifds[0].height,rgba=UTIF.toRGBA8(ifds[0]);
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba),w,h),0,0);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+
+function makeProceduralTexture(key){
+ const p=data[key],c=document.createElement('canvas');c.width=1024;c.height=512;
+ const x=c.getContext('2d'),base=new THREE.Color(p.color);
+ const rgb={r:Math.round(base.r*255),g:Math.round(base.g*255),b:Math.round(base.b*255)};
+ x.fillStyle='rgb('+rgb.r+','+rgb.g+','+rgb.b+')';x.fillRect(0,0,c.width,c.height);
+ let seed=key.split('').reduce((a,ch)=>a+ch.charCodeAt(0),731);
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ if(['jupiter','saturn','uranus','neptune'].includes(key)){
+  for(let y=0;y<c.height;y+=3){const wave=Math.sin(y*.035)*7+Math.sin(y*.011)*13;const v=rand();x.fillStyle='rgba('+(v>.5?'255,235,210':'15,30,55')+','+(0.05+rand()*.18)+')';x.fillRect(0,y+wave,c.width,2+rand()*5);}
+  for(let i=0;i<90;i++){const px=rand()*c.width,py=rand()*c.height;x.beginPath();x.ellipse(px,py,8+rand()*65,3+rand()*12,rand()*.3,0,Math.PI*2);x.fillStyle='rgba(255,235,210,'+(rand()*.12)+')';x.fill();}
+ }else{
+  const img=x.createImageData(c.width,c.height);
+  for(let i=0;i<img.data.length;i+=4){const n=(rand()-.5)*34;img.data[i]=Math.max(0,Math.min(255,rgb.r+n));img.data[i+1]=Math.max(0,Math.min(255,rgb.g+n));img.data[i+2]=Math.max(0,Math.min(255,rgb.b+n));img.data[i+3]=255;}
+  x.putImageData(img,0,0);
+  const count=key==='moon'||key==='mercury'||key==='callisto'?420:230;
+  for(let i=0;i<count;i++){const px=rand()*c.width,py=rand()*c.height,r=2+Math.pow(rand(),2)*24;
+   const g=x.createRadialGradient(px-r*.25,py-r*.3,r*.08,px,py,r);
+   g.addColorStop(0,'rgba(245,238,220,.20)');g.addColorStop(.65,'rgba(25,22,20,.10)');g.addColorStop(1,'rgba(5,7,10,.42)');
+   x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fillStyle=g;x.fill();
+  }
+  if(key==='europa'||key==='ganymede'){for(let i=0;i<70;i++){x.beginPath();let px=rand()*c.width,py=rand()*c.height;x.moveTo(px,py);for(let j=0;j<4;j++){px+=(rand()-.5)*120;py+=(rand()-.5)*50;x.lineTo(px,py);}x.strokeStyle='rgba(95,48,40,.30)';x.lineWidth=1+rand()*2;x.stroke();}}
+ }
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;
+}
+function addStars(){
+ const positions=[];for(let i=0;i<520;i++){const r=25+Math.random()*80,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);positions.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const mat=new THREE.PointsMaterial({color:0xc7deef,size:.11,transparent:true,opacity:.8,sizeAttenuation:true});scene.add(new THREE.Points(geo,mat));
+}
+
+async function showMilkyWay(){
+ if(galaxyModeActive)return;
+ galaxyModeActive=true;
+ const selector=document.querySelector('.planet-selector'),heading=document.querySelector('.selector-heading'),description=document.getElementById('opis');
+ if(selector){selectorDisplay=selector.style.display;selector.style.display='none';}
+ if(heading){selectorHeadingDisplay=heading.style.display;heading.style.display='none';}
+ if(description){descriptionDisplay=description.style.display;description.style.display='none';}
+ document.getElementById('viewerName').textContent='DROGA MLECZNA · PANORAMA 360°';
+ document.getElementById('solarMode').classList.remove('active');document.getElementById('solarMode').setAttribute('aria-pressed','false');
+ document.getElementById('galaxyMode').classList.add('active');document.getElementById('galaxyMode').setAttribute('aria-pressed','true');
+ document.getElementById('textureQuality').disabled=true;
+ status.textContent='Pobieram oryginalny zestaw danych NASA Spitzer GLIMPSE 360…';
+ planetGroup.visible=false;
+ if(currentMesh){planetGroup.remove(currentMesh);currentMesh.geometry.dispose();currentMesh.material.dispose();currentMesh=null;}
+ if(ringMesh){planetGroup.remove(ringMesh);ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh=null;}
+ if(glowMesh){planetGroup.remove(glowMesh);glowMesh.geometry.dispose();glowMesh.material.dispose();glowMesh=null;}
+ try{
+  const mod=await import('https://cdn.jsdelivr.net/npm/utif@3.1.0/+esm');const UTIF=mod.default||mod;
+  const response=await fetch('./assets/glimpse360_allsky_8k.tif');
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const buffer=await response.arrayBuffer(),ifds=UTIF.decode(buffer);
+  if(!ifds?.length)throw new Error('Nieprawidłowy plik TIFF');
+  UTIF.decodeImage(buffer,ifds[0]);const w=ifds[0].width,h=ifds[0].height;
+  const rgba=UTIF.toRGBA8(ifds[0]);
+  const source=document.createElement('canvas');source.width=w;source.height=h;
+  source.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba),w,h),0,0);
+  const max=renderer.capabilities.maxTextureSize||4096,targetW=Math.min(w,max,innerWidth<760?4096:8192),targetH=Math.round(targetW/2);
+  const finalCanvas=document.createElement('canvas');finalCanvas.width=targetW;finalCanvas.height=targetH;
+  finalCanvas.getContext('2d').drawImage(source,0,0,targetW,targetH);
+  const tex=new THREE.CanvasTexture(finalCanvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  if(galaxySphere){scene.remove(galaxySphere);galaxySphere.geometry.dispose();galaxySphere.material.dispose();}
+  if(galaxyTexture)galaxyTexture.dispose();galaxyTexture=tex;
+  galaxySphere=new THREE.Mesh(new THREE.SphereGeometry(100,160,100),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,transparent:true,depthWrite:false}));
+  scene.add(galaxySphere);
+  camera.fov=78;camera.position.set(0,0,.12);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+  controls.target.set(0,0,0);controls.minDistance=.08;controls.maxDistance=18;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.autoRotate=false;controls.update();
+  status.textContent='Oryginalny przegląd Spitzer GLIMPSE 360 · '+w.toLocaleString('pl-PL')+' × '+h.toLocaleString('pl-PL')+' px';
+  document.getElementById('planetTitle').textContent='Droga Mleczna — panorama 360°';
+  document.getElementById('planetSubtitle').textContent='NASA Spitzer · GLIMPSE360 · obserwacje w podczerwieni';
+  document.getElementById('planetDescription').textContent='Rozglądaj się dookoła po oryginalnym przeglądzie płaszczyzny naszej Galaktyki, złożonym z ponad dwóch milionów obserwacji teleskopu Spitzer. Zobaczysz gwiazdy, pył międzygwiazdowy i obszary formowania nowych gwiazd.';
+  document.getElementById('planetExtra').textContent='To panorama 360° z perspektywy Ziemi, nie fotografia Drogi Mlecznej z zewnątrz. Nie możemy wykonać takiego zdjęcia, ponieważ znajdujemy się wewnątrz Galaktyki. Dane Spitzer są w podczerwieni, więc kolory przedstawiają różne pasma promieniowania.';
+  const facts=document.getElementById('factGrid');facts.replaceChildren();
+  [['Teleskop','Spitzer (NASA)'],['Projekt','GLIMPSE 360'],['Pasmo','Podczerwień'],['Obserwacje','Ponad 2 mln']].forEach(([a,b])=>{const el=document.createElement('div');el.className='fact';const strong=document.createElement('b');strong.textContent=a;const span=document.createElement('span');span.textContent=b;el.append(strong,span);facts.append(el);});
+  description.style.display='';
+ }catch(err){console.error(err);status.textContent='Nie udało się pobrać panoramy NASA: '+(err.message||'błąd');document.getElementById('planetDescription').textContent='Oryginalna panorama 360° nie załadowała się. Sprawdź połączenie i spróbuj ponownie.';}
+}
+function showSolarSystem(){
+ if(!galaxyModeActive)return;galaxyModeActive=false;
+ if(galaxySphere){scene.remove(galaxySphere);galaxySphere.geometry.dispose();galaxySphere.material.dispose();galaxySphere=null;}
+ if(galaxyTexture){galaxyTexture.dispose();galaxyTexture=null;}
+ const selector=document.querySelector('.planet-selector'),heading=document.querySelector('.selector-heading'),description=document.getElementById('opis');
+ if(selector)selector.style.display=selectorDisplay;if(heading)heading.style.display=selectorHeadingDisplay;if(description)description.style.display=descriptionDisplay;
+ document.getElementById('viewerName').textContent=data[currentKey].name.toUpperCase()+' · MODEL 3D';
+ document.getElementById('solarMode').classList.add('active');document.getElementById('solarMode').setAttribute('aria-pressed','true');
+ document.getElementById('galaxyMode').classList.remove('active');document.getElementById('galaxyMode').setAttribute('aria-pressed','false');
+ document.getElementById('textureQuality').disabled=false;planetGroup.visible=true;
+ camera.fov=38;camera.position.set(0,1.1,5);camera.updateProjectionMatrix();
+ controls.target.set(0,0,0);controls.minDistance=2;controls.maxDistance=12;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI-.18;controls.autoRotate=autoRotate;controls.update();
+ buildPlanet(currentKey);
+}
+function buildPlanet(key){
+ const p=data[key];saturnMoons=[];if(saturnOrbitGroup){planetGroup.remove(saturnOrbitGroup);saturnOrbitGroup.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});saturnOrbitGroup=null;}if(activeTexture){activeTexture.dispose();activeTexture=null;}if(currentMesh){planetGroup.remove(currentMesh);currentMesh.geometry.dispose();currentMesh.material.dispose();currentMesh=null;}
+ if(ringMesh){planetGroup.remove(ringMesh);ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh=null;}
+ if(glowMesh){planetGroup.remove(glowMesh);glowMesh.geometry.dispose();glowMesh.material.dispose();glowMesh=null;}
+ const geo=new THREE.SphereGeometry(p.size,64,40);
+ const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(p.color),roughness:.94,metalness:0});
+ currentMesh=new THREE.Mesh(geo,mat);currentMesh.rotation.z=key==='uranus'?Math.PI*.47:.08;planetGroup.add(currentMesh);
+ const textureUrl=textureUrls[key];
+ if(textureUrl){
+  status.textContent='Pobieranie rzeczywistej mapy powierzchni…';
+  const applySourceTexture=sourceTex=>{
+   if(currentKey!==key||!currentMesh||currentMesh.material!==mat){sourceTex.dispose();return;}
+   const image=sourceTex.image;
+   const deviceLimit=renderer.capabilities.maxTextureSize||4096;
+   const cap=qualityMode==='lite'?1024:(qualityMode==='standard'?2048:Math.min(Math.max(image.width,image.height),deviceLimit));
+   let tex=sourceTex;
+   if(Math.max(image.width,image.height)>cap){
+    const ratio=cap/Math.max(image.width,image.height),reduced=document.createElement('canvas');
+    reduced.width=Math.max(2,Math.round(image.width*ratio));reduced.height=Math.max(2,Math.round(image.height*ratio));
+    reduced.getContext('2d',{alpha:false}).drawImage(image,0,0,reduced.width,reduced.height);
+    tex=new THREE.CanvasTexture(reduced);sourceTex.dispose();
+   }
+   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   if(activeTexture&&activeTexture!==tex)activeTexture.dispose();
+   activeTexture=tex;mat.map=tex;mat.color.set(0xffffff);mat.needsUpdate=true;
+   status.textContent='Gotowe · mapa '+image.width+' × '+image.height+' px'+(Math.max(image.width,image.height)>cap?' · dopasowano do możliwości urządzenia':'');
+  };
+  const textureError=err=>{
+   console.error('Planet texture load failed',key,err);
+   if(currentKey===key){mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;status.textContent='3D aktywne · tekstura rekonstrukcyjna';}
+  };
+  if(key==='jupiter'){loadNASAPlanetaryTiff(textureUrl).then(applySourceTexture).catch(textureError);}
+  else textureLoader.load(textureUrl,applySourceTexture,undefined,textureError);
+ }else{
+  mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;
+  status.textContent='3D aktywne · tekstura rekonstrukcyjna';
+ }
+ if(key==='saturn'){
+  const ringInner=p.size*1.24,ringOuter=p.size*2.25;
+  const ringCanvas=document.createElement('canvas');ringCanvas.width=1024;ringCanvas.height=64;
+  const rc=ringCanvas.getContext('2d');
+  const ringBands=[
+   [0,.02,'#6c6253'],[.02,.12,'#b7a78b'],[.12,.19,'#d4c3a1'],[.19,.22,'#554c42'],
+   [.22,.43,'#e0d2b5'],[.43,.47,'#6a5d4e'],[.47,.7,'#c6b797'],[.7,.73,'#3e3934'],
+   [.73,.9,'#b6a88d'],[.9,1,'#8c806e']
+  ];
+  ringBands.forEach(([a,b,c])=>{rc.fillStyle=c;rc.fillRect(a*1024,0,(b-a)*1024,64);});
+  for(let i=0;i<260;i++){const x=Math.random()*1024;rc.fillStyle=i%3?'#ffffff25':'#332b2240';rc.fillRect(x,0,1+Math.random()*3,64);}
+  const ringTex=new THREE.CanvasTexture(ringCanvas);ringTex.colorSpace=THREE.SRGBColorSpace;
+  const ringGeo=new THREE.RingGeometry(ringInner,ringOuter,256);
+  const uv=ringGeo.attributes.uv;for(let i=0;i<uv.count;i++){const v=uv.getX(i);uv.setXY(i,v,.5);}
+  const ringMat=new THREE.MeshStandardMaterial({map:ringTex,side:THREE.DoubleSide,transparent:true,opacity:.97,roughness:1,depthWrite:false});
+  ringMesh=new THREE.Mesh(ringGeo,ringMat);ringMesh.rotation.x=Math.PI/3.2;ringMesh.rotation.y=.12;ringMesh.renderOrder=2;planetGroup.add(ringMesh);
+  saturnOrbitGroup=new THREE.Group();saturnOrbitGroup.rotation.copy(ringMesh.rotation);planetGroup.add(saturnOrbitGroup);
+  const moonSpecs=[
+   {name:'Mimas',orbit:1.5,r:.045,color:'#c9c5b9',speed:.019,info:'Mimas ma około 396 km średnicy. Jego wielki krater Herschel sprawia, że przypomina Gwiazdę Śmierci.'},
+   {name:'Enceladus',orbit:1.8,r:.055,color:'#e8e8df',speed:.015,info:'Enceladus ma lodową powierzchnię i wyrzuca gejzery materii z okolic południowego bieguna. Pod lodem znajduje się globalny ocean.'},
+   {name:'Tethys',orbit:2.1,r:.065,color:'#b9b8b0',speed:.012,info:'Tethys to lodowy księżyc o średnicy około 1062 km. Wyróżnia go ogromny krater Odyseusz i długa dolina Ithaca Chasma.'},
+   {name:'Dione',orbit:2.5,r:.07,color:'#c9c6bc',speed:.0095,info:'Dione ma około 1123 km średnicy. Na jego powierzchni widać jasne, lodowe struktury i liczne kratery.'},
+   {name:'Rhea',orbit:3.3,r:.085,color:'#c4c1b8',speed:.007,info:'Rhea jest drugim co do wielkości księżycem Saturna. To lodowy, silnie pokryty kraterami świat o średnicy około 1528 km.'},
+   {name:'Titan',orbit:4.2,r:.19,color:'#d5a45d',speed:.0038,info:'Titan ma gęstą atmosferę azotową, jeziora i morza ciekłego metanu oraz etanu. Pod jego powierzchnią może znajdować się ocean wody.'},
+   {name:'Hyperion',orbit:4.8,r:.06,color:'#a9957e',speed:.0028,info:'Hyperion ma nieregularny kształt i porowatą, gąbczastą powierzchnię. Obraca się chaotycznie.'},
+   {name:'Iapetus',orbit:5.5,r:.09,color:'#b9aa91',speed:.0018,info:'Iapetus ma niezwykły kontrast między bardzo ciemną i jasną półkulą oraz charakterystyczny równikowy grzbiet.'}
+  ];
+  saturnMoons=[];
+  moonSpecs.forEach((m,index)=>{
+   const orbitRadius=p.size*m.orbit;
+   const points=[];for(let n=0;n<=180;n++){const a=n/180*Math.PI*2;points.push(new THREE.Vector3(Math.cos(a)*orbitRadius,Math.sin(a)*orbitRadius,0));}
+   const orbitGeo=new THREE.BufferGeometry().setFromPoints(points);
+   const orbitLine=new THREE.LineLoop(orbitGeo,new THREE.LineBasicMaterial({color:0x9eb6c5,transparent:true,opacity:.18}));
+   saturnOrbitGroup.add(orbitLine);
+   const moonGeo=new THREE.SphereGeometry(m.r,24,16);
+   const moonMat=new THREE.MeshStandardMaterial({color:m.color,roughness:1});
+   const moon=new THREE.Mesh(moonGeo,moonMat);moon.userData={name:m.name,info:m.info};
+   saturnOrbitGroup.add(moon);
+   const hit=new THREE.Mesh(new THREE.SphereGeometry(m.r*3.2,12,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));saturnOrbitGroup.add(hit);
+   const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
+   const lc=labelCanvas.getContext('2d');lc.font='bold 27px Arial';lc.fillStyle='#edf5fa';lc.textAlign='center';lc.shadowColor='#000000';lc.shadowBlur=8;lc.fillText(m.name,128,42);
+   const labelTex=new THREE.CanvasTexture(labelCanvas);
+   const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex,transparent:true,depthTest:false}));
+   label.scale.set(orbitRadius*.72,.18* p.size,1);saturnOrbitGroup.add(label);
+   saturnMoons.push({mesh:moon,hit,label,orbit:orbitRadius,angle:index*1.9,speed:m.speed,info:m.info,name:m.name});
+  });
+  const saturnHint=document.getElementById('viewerStatus');
+  saturnHint.textContent='Saturn: pierścienie i 8 księżyców · kliknij księżyc, aby poznać szczegóły';
+ }
+ if(key==='uranus'){
+  const ringGeo=new THREE.RingGeometry(p.size*1.35,p.size*1.85,100);const ringMat=new THREE.MeshStandardMaterial({color:0x9fc6c6,side:THREE.DoubleSide,transparent:true,opacity:.42});ringMesh=new THREE.Mesh(ringGeo,ringMat);ringMesh.rotation.x=Math.PI/2.15;planetGroup.add(ringMesh);
+ }
+ const glowGeo=new THREE.SphereGeometry(p.size*1.018,64,48);const glowMat=new THREE.MeshBasicMaterial({color:key==='earth'?0x6bb9ff:0x9dbbdb,transparent:true,opacity:.055,side:THREE.BackSide});glowMesh=new THREE.Mesh(glowGeo,glowMat);planetGroup.add(glowMesh);
+ camera.fov=key==='saturn'?65:38;camera.updateProjectionMatrix();camera.position.set(0,p.size*1.1,key==='saturn'?p.size*15:Math.max(p.size*3.8,4.3));controls.target.set(0,0,0);controls.minDistance=p.size*1.25;controls.maxDistance=key==='saturn'?p.size*22:p.size*8+3;controls.update();
+ document.getElementById('viewerName').textContent=p.name.toLocaleUpperCase('pl')+' · MODEL 3D';
+ document.getElementById('planetTitle').textContent=p.name;
+ document.getElementById('planetSubtitle').textContent=p.subtitle;
+ document.getElementById('planetDescription').textContent=p.description;
+ document.getElementById('planetExtra').textContent=p.extra;
+ const facts=document.getElementById('factGrid');facts.replaceChildren();
+ p.facts.forEach(([label,value])=>{const el=document.createElement('div');el.className='fact';const b=document.createElement('b');b.textContent=label;const span=document.createElement('span');span.textContent=value;el.append(b,span);facts.append(el);});
+ document.querySelectorAll('[data-select]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.select===key)));
+ currentKey=key;updateZoomReadout();
+}
+function updateZoomReadout(){const p=data[currentKey];const factor=Math.max(1,Math.min(9,(p.size*4.2+1)/controls.getDistance()));document.getElementById('zoomReadout').textContent='POZIOM '+factor.toFixed(1)+'×';}
+try{
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.matchMedia('(max-width: 700px)').matches?1.25:1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x080e18);
+ camera=new THREE.PerspectiveCamera(38,1,.1,500);camera.position.set(0,1.1,5);
+ scene.add(new THREE.AmbientLight(0x9bb8d1,1.0));
+ const sun=new THREE.DirectionalLight(0xfff0d8,3.2);sun.position.set(-5,3,6);scene.add(sun);
+ const rim=new THREE.DirectionalLight(0x6e9fd8,1.3);rim.position.set(4,-2,-4);scene.add(rim);
+ addStars();planetGroup=new THREE.Group();scene.add(planetGroup);
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;controls.autoRotate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;controls.autoRotateSpeed=.75;autoRotate=controls.autoRotate;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI-.18;controls.addEventListener('change',updateZoomReadout);
+ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ new ResizeObserver(resize).observe(canvas);resize();buildPlanet('earth');
+ document.querySelectorAll('[data-select]').forEach(btn=>btn.addEventListener('click',()=>buildPlanet(btn.dataset.select)));
+ document.getElementById('galaxyMode').addEventListener('click',showMilkyWay);
+ document.getElementById('solarMode').addEventListener('click',showSolarSystem);
+const qualitySelect=document.getElementById('textureQuality');if(qualitySelect){qualitySelect.addEventListener('change',()=>{qualityMode=qualitySelect.value;buildPlanet(currentKey);});}
+ const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();let pointerDown=null;
+ canvas.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
+ canvas.addEventListener('pointerup',e=>{if(!pointerDown||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>6){pointerDown=null;return;}pointerDown=null;if(currentKey!=='saturn')return;const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(saturnMoons.map(m=>m.hit),false);if(hits.length){const m=hits[0].object.userData;document.getElementById('planetTitle').textContent=m.name;document.getElementById('planetSubtitle').textContent='Księżyc Saturna · obiekt systemu saturnowego';document.getElementById('planetDescription').textContent=m.info;document.getElementById('factGrid').replaceChildren();document.getElementById('planetExtra').textContent='Dotknij innego księżyca na modelu, aby poznać kolejne obiekty. Orbity i rozmiary księżyców są pokazane schematycznie, aby były widoczne na ekranie.';document.getElementById('opis').scrollIntoView({behavior:'smooth',block:'nearest'});}});
+
+ document.getElementById('rotateToggle').addEventListener('click',e=>{autoRotate=!autoRotate;controls.autoRotate=autoRotate;e.currentTarget.setAttribute('aria-pressed',String(autoRotate));e.currentTarget.textContent=autoRotate?'Ⅱ Zatrzymaj obrót':'▶ Włącz obrót';});
+ document.getElementById('zoomIn').addEventListener('click',()=>{controls.dollyIn(1.25);controls.update();updateZoomReadout();});
+ document.getElementById('zoomOut').addEventListener('click',()=>{controls.dollyOut(1.25);controls.update();updateZoomReadout();});
+ document.getElementById('resetView').addEventListener('click',()=>{controls.reset();buildPlanet(currentKey);controls.autoRotate=autoRotate;});
+ let lastFrame=0;function animate(now=0){frameId=requestAnimationFrame(animate);if(document.hidden){lastFrame=now;return;}if(now-lastFrame<24)return;lastFrame=now;if(currentMesh)currentMesh.rotation.y+=.0018;if(currentKey==='saturn'&&saturnMoons.length){saturnMoons.forEach(m=>{m.angle+=m.speed;m.mesh.position.set(Math.cos(m.angle)*m.orbit,Math.sin(m.angle)*m.orbit,0);m.hit.position.copy(m.mesh.position);m.label.position.set(Math.cos(m.angle)*m.orbit,Math.sin(m.angle)*m.orbit+m.mesh.geometry.parameters.radius*2.2,0);});}controls.update();renderer.render(scene,camera);}
+ animate();status.textContent='3D aktywne · przeciągnij, aby obracać';document.getElementById('rotateToggle').setAttribute('aria-pressed',String(autoRotate));document.getElementById('rotateToggle').textContent=autoRotate?'Ⅱ Zatrzymaj obrót':'▶ Włącz obrót';
+}catch(err){console.error('Planetarium 3D initialization failed:',err);canvas.style.display='none';errorBox.style.display='block';errorBox.textContent='Nie udało się uruchomić modelu 3D. Sprawdź połączenie z internetem i odśwież stronę. Szczegóły techniczne: '+(err?.message||'nieznany błąd');status.textContent='Grafika 3D niedostępna';}
+</script>
+
+<script>
+(() => {
+ let deferredPrompt=null;const btn=document.getElementById('installApp');
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;if(btn)btn.hidden=false;});
+ if(btn)btn.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;btn.hidden=true;});
+ window.addEventListener('appinstalled',()=>{if(btn){btn.hidden=true;btn.textContent='Aplikacja zainstalowana';}});
+ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./neuro-open-sw.js').catch(err=>console.warn('PWA offline registration:',err)));}
+})();
+</script>
+</body>
+</html>

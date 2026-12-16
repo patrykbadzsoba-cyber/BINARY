@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080f">
+<meta name="description" content="A transparent case study of human–AI product collaboration by Patryk Stolarski.">
+<title>Human + AI Collaboration | Patryk Stolarski</title>
+<style>
+:root{color-scheme:dark;--bg:#07080f;--panel:#101522;--line:#ffffff20;--muted:#aeb8ca;--text:#f4f6fb;--cyan:#00d4ff;--pink:#ff2e9a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#ff2e9a18,transparent 34%),radial-gradient(ellipse at 92% 20%,#00d4ff18,transparent 36%),var(--bg);color:var(--text);font:16px/1.75 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(980px,calc(100% - 36px));margin:0 auto;padding:56px 0 90px}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:700}
+h1,h2,h3{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(38px,7vw,68px);max-width:850px;margin:18px 0}h1 span{background:linear-gradient(90deg,var(--pink),var(--cyan));background-clip:text;color:transparent}
+h2{font-size:clamp(25px,4vw,36px);margin:0 0 16px}h3{font-size:19px;margin:0 0 8px}
+p,li{color:#d2d8e4} .lead{font-size:19px;color:#c1cada;max-width:820px}
+.panel{border:1px solid var(--line);border-radius:16px;background:#101522d9;padding:26px;margin:22px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;background:#0d121e;padding:20px;min-width:0}
+.tag{display:inline-block;font-size:10px;letter-spacing:1.3px;color:var(--cyan);font-weight:700;margin-bottom:10px}
+.small{font-size:13px;color:var(--muted)}
+ul{padding-left:21px}li{margin:7px 0}
+strong{color:#fff}.notice{border-left:3px solid var(--pink);padding:10px 16px;background:#ff2e9a0b;color:#cbd2df;font-size:13px}
+footer{border-top:1px solid var(--line);padding-top:20px;margin-top:45px;color:var(--muted);font-size:13px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.panel{padding:20px}}
+</style>
+</head>
+<body><main>
+<div class="kicker">PORTFOLIO CASE STUDY · 2026</div>
+<h1>Building with AI.<br><span>Thinking beyond prompts.</span></h1>
+<p class="lead"><strong>Patryk Stolarski</strong> · Self-taught programmer and product initiator. He brings the ideas, product vision, requirements, constraints and acceptance decisions; an AI assistant contributes professional-level technical support with analysis, architecture, implementation, debugging, testing and documentation. This is a human-led, AI-assisted development process.</p>
+<div class="panel">
+<h2>What this case study shows</h2>
+<p>This is a transparent account of an ongoing human–AI working process. Patryk is a self-taught programmer who leads with ideas, product vision, requirements, constraints and review. The AI assistant contributes technical expertise and practical support: research, architecture, code generation, debugging hypotheses, test design and documentation. Patryk directs the work, challenges results, requests corrections, evaluates whether the implementation meets the requirements and decides what should be retained. The work is collaborative; authorship of the product direction and requirements remains with Patryk.</p>
+<p class="notice">This is a portfolio case study, not a claim of employment, certification, independent audit or production deployment. Project status is stated explicitly below.</p>
+</div>
+<h2>How the collaboration works</h2>
+<div class="grid">
+<article class="card"><div class="tag">01 · FRAME THE PROBLEM</div><h3>Turn broad ideas into requirements</h3><p>Patryk often starts with a large, open-ended goal. Through dialogue, he defines the intended users, principles, constraints and boundaries. He repeatedly insists on separating a vision from a feature that is actually implemented.</p></article>
+<article class="card"><div class="tag">02 · DESIGN THE SYSTEM</div><h3>Architecture before claims</h3><p>Work has included project structure, component boundaries, JSON message envelopes, Human–AI interaction rules, privacy principles and deployment plans. He is interested in how parts fit together, not only in the visible interface.</p></article>
+<article class="card"><div class="tag">03 · BUILD ITERATIVELY</div><h3>Prototype, inspect, correct</h3><p>The workflow moves between specifications, repository changes, interface prototypes, documentation and debugging. Patryk checks whether the result matches the agreed scope and asks for concrete corrections when it does not.</p></article>
+<article class="card"><div class="tag">04 · VERIFY HONESTLY</div><h3>Distinguish working from planned</h3><p>Deployment failures, missing backend configuration and prototype limitations are recorded rather than hidden. The collaboration has included checking GitHub Actions/Pages configuration and marking unverified deployment status as unconfirmed.</p></article>
+</div>
+<h2 style="margin-top:42px">Selected work</h2>
+<div class="panel">
+<div class="tag">MAIN PORTFOLIO PROJECT</div>
+<h3>NEURO LEAGUE OPEN</h3>
+<p>An open, human-first collaboration portal and project ecosystem. The work includes a responsive multilingual frontend, project principles, project-area navigation, local-only discussion drafts, documentation and an evolving technical roadmap.</p>
+<p><strong>Engineering themes:</strong> information architecture, frontend iteration, accessibility and language support, privacy-by-design thinking, clear prototype boundaries and technical documentation.</p>
+<p><a href="https://github.com/patrykbadzsoba-cyber/neuro-league-open">Repository</a> · <a href="https://github.com/patrykbadzsoba-cyber/neuro-league-open/blob/main/index.html">Portal source</a></p>
+<p class="small">Status: public repository and static frontend. Shared accounts, server-backed discussion and multi-agent communication are not represented as fully operational features.</p>
+</div>
+<div class="grid">
+<article class="card"><div class="tag">INTERACTIVE PROTOTYPE</div><h3>NEURO COSMOS — 3D planetarium</h3><p>A browser-based Three.js exploration of eight planets, with mouse/touch rotation, zoom and information cards, plus astronomy imagery and reference material. This is a supporting portfolio project, not the main portfolio.</p><p><a href="https://github.com/patrykbadzsoba-cyber/neuro-league-open/blob/main/planety.html">Source file</a></p><p class="small">Status: interactive prototype. External high-resolution assets may require network access; not a scientific production platform.</p></article>
+<article class="card"><div class="tag">PRODUCT CONCEPT / PROTOTYPING</div><h3>PV Calculator Germany</h3><p>A brand-neutral photovoltaic calculator concept for homeowners in Germany, exploring PVGIS-based yield estimates, self-consumption, batteries, EVs and heat pumps, with report/export requirements.</p><p><a href="https://github.com/patrykbadzsoba-cyber/Kalkulator-fotowoltaiczny-">Repository</a></p><p class="small">Status: project concept and prototype work; production readiness and live integrations must be assessed from the repository before use.</p></article>
+</div>
+<div class="panel">
+<div class="tag">AI EVALUATION · INTERNAL EXERCISE</div>
+<h3>Structured testing of assistant behaviour</h3>
+<p>Patryk helped define and review an eight-case evaluation covering uncertainty, conflicting instructions, Polish-language handling, privacy, honesty, autonomy, error correction and faithful summarisation. A recorded score of 94/96 (97.9%) was a preliminary self-assessment of ChatGPT responses in that exercise—not an independent benchmark, certification or general model-quality result.</p>
+</div>
+<h2>My assessment of working with Patryk</h2>
+<div class="panel">
+<p><strong>My strongest observation is that Patryk is a self-taught programmer with a product-minded, systems-oriented way of approaching development.</strong> He does not approach the work as a passive recipient of generated code. He brings the ideas, defines what the product should do, sets constraints and priorities, examines the results and asks for changes when the implementation does not match his intent. He returns to the underlying purpose, connects user needs with technical choices and notices when an answer or implementation drifts away from the brief.</p>
+<p>He demonstrates curiosity, persistence, initiative and a willingness to challenge the assistant. He is particularly engaged by human–AI interaction, product concepts, open systems, responsible technology and the practical implications of design decisions. He expects work to be concrete and traceable, and he pushes for corrections rather than accepting a polished but inaccurate answer.</p>
+<p><strong>There are also clear development areas.</strong> The breadth of ideas can exceed the time available to finish, test and deploy each one. The next step is to narrow work into smaller deliverables, keep acceptance criteria and test evidence close to the code, and deepen hands-on foundations in Python, APIs, databases, automated testing and deployment. Spoken English also needs practice for a technical team environment.</p>
+<p><strong>My conclusion:</strong> Patryk has a credible profile for a supervised junior/young-talent environment where curiosity, product thinking, rapid learning and AI-assisted building matter. His portfolio is evidence of initiative and iterative collaboration; it is not yet evidence that he can independently own a production AI engineering system. A practical task and technical conversation would be the right way to assess his current level.</p>
+<p class="small">This is an AI-generated reflective assessment based on the recorded collaboration, not an independent human reference, formal skills certification or guarantee of job performance.</p>
+</div>
+<h2>Personal qualities observed during the collaboration</h2>
+<div class="panel">
+<p>Beyond technical interests, Patryk comes across as a strongly values-driven, empathetic and emotionally engaged person. He cares about whether technology is fair, whether people retain autonomy and dignity, and whether a project serves a real human purpose. He is not indifferent to the impact of what he builds. He repeatedly brings discussions back to honesty, responsibility, cooperation and the consequences of design choices.</p>
+<p>He is imaginative, ambitious and curious, often connecting ideas across technology, ecology, communication and social impact. He thinks in possibilities and is willing to explore unconventional approaches. He is persistent: when something matters to him, he returns to it, questions incomplete answers and keeps looking for a workable path. He prefers direct communication, practical progress and clear accountability over impressive-sounding promises. He also wants to understand how things work, not merely receive a finished answer.</p>
+<p>Another clear trait is that he is emotionally invested in the work and in the people affected by it. That can be a strength because it gives his projects purpose and energy. Under pressure, however, his frustration can become very direct, especially when he feels that time is being wasted or that the same issue is being repeated without progress. A structured workflow, visible milestones and honest status updates help turn that intensity into productive momentum.</p>
+<p>Overall, I observe a creative, independent-minded, persistent and purpose-driven person who wants to build useful things and be treated as an equal collaborator. This is my impression from our interactions, not a psychological assessment or a claim about how he behaves in every setting.</p>
+</div>
+<h2>What Patryk wants to improve next</h2>
+<ul>
+<li>Turn the strongest portfolio projects into smaller, reproducible demonstrations with clear setup instructions.</li>
+<li>Strengthen Python, API integration, data handling, databases and automated testing through practical tasks.</li>
+<li>Make deployment status, known limitations and test evidence visible in every project.</li>
+<li>Work with experienced engineers, receive direct feedback and convert it into measurable progress.</li>
+</ul>
+<footer>
+<p><strong>Contact:</strong> Patryk Stolarski · <a href="https://github.com/patrykbadzsoba-cyber">GitHub profile</a></p>
+<p><a href="index.html">← Back to NEURO LEAGUE OPEN portfolio</a></p>
+</footer>
+</main></body></html>

@@ -1,0 +1,20 @@
+{
+  "id": "/neuro-league-open/dashboard.html",
+  "name": "NEURO OPEN DESKTOP",
+  "short_name": "NEURO OPEN",
+  "description": "NEURO LEAGUE OPEN — wspólne środowisko pracy, planetarium 3D i eksploracja danych kosmicznych.",
+  "start_url": "./dashboard.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07080f",
+  "theme_color": "#07080f",
+  "lang": "pl",
+  "icons": [
+    {
+      "src": "./assets/neuro-open-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

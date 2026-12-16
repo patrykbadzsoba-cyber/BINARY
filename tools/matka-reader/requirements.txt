@@ -1,0 +1,5 @@
+voxcpm
+numpy>=1.26
+soundfile>=0.12.1
+imageio-ffmpeg>=0.5
+tqdm>=4.66

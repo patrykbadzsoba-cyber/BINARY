@@ -1,0 +1,53 @@
+name: Wspólny Pomocnik Serwerowy
+description: Zgłoś pomysł, incydent lub propozycję zmiany dla pomocnika infrastruktury.
+title: "[SERVER COMPANION] "
+labels: ["server-companion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Zgłoszenie jest propozycją do przeglądu. Samo wysłanie formularza nie uruchamia żadnej operacji na serwerze.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Rodzaj zgłoszenia
+      options:
+        - Pomysł
+        - Incydent / błąd
+        - Zadanie
+        - Propozycja zmiany
+        - Materiał do audiobooka
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Opis
+      description: Co się wydarzyło albo co chcemy osiągnąć?
+      placeholder: Opisz sytuację i oczekiwany rezultat.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Dowody i odnośniki
+      description: Dodaj publiczne linki, komunikaty błędów lub zanonimizowane logi. Nie wklejaj haseł, tokenów ani kluczy API.
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Potencjalne ryzyko
+      options:
+        - Niskie — dokumentacja / odczyt
+        - Średnie — zmiana konfiguracji
+        - Wysokie — wdrożenie / dane / dostęp
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Bezpieczeństwo
+      options:
+        - label: Nie umieszczam tu haseł, tokenów, kluczy API ani danych prywatnych.
+          required: true
+        - label: Rozumiem, że każda operacja zmieniająca serwer wymaga osobnej zgody człowieka.
+          required: true

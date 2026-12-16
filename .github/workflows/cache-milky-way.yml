@@ -1,0 +1,35 @@
+name: Cache original NASA Spitzer GLIMPSE 360 panorama
+on:
+  push:
+    paths:
+      - ".github/workflows/cache-milky-way.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cache-milky-way-asset
+  cancel-in-progress: false
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download original 8K NASA Spitzer GLIMPSE360 all-sky TIFF
+        run: |
+          mkdir -p assets
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://www.spitzer.caltech.edu/glimpse360/raw/GLIMPSE360_allsky_8k.tif" \
+            --output assets/glimpse360_allsky_8k.tif
+          test "$(stat -c%s assets/glimpse360_allsky_8k.tif)" -gt 1000000
+          file assets/glimpse360_allsky_8k.tif
+      - name: Publish source panorama
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/glimpse360_allsky_8k.tif
+          git commit -m "Add original NASA Spitzer GLIMPSE 360 all-sky panorama"
+          git push origin HEAD:main

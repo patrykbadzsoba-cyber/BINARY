@@ -1,0 +1,36 @@
+name: Validate Mother Earth narrator
+
+on:
+  push:
+    paths:
+      - "tools/matka-reader/**"
+      - "live-narrator.js"
+      - ".github/workflows/matka-reader-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check Python syntax
+        run: python -m py_compile tools/matka-reader/agent.py
+      - name: Check notebook JSON
+        run: python -m json.tool tools/matka-reader/Matka_Ziemia_VoxCPM2_Colab.ipynb > /dev/null
+      - name: Check live player JavaScript syntax
+        run: node --check live-narrator.js
+      - name: Check single-file MP3 assembly is present
+        run: grep -q "new window.lamejs.Mp3Encoder" live-narrator.js && grep -q "new Blob(mp3Parts" live-narrator.js
+      - name: Verify required files
+        run: |
+          test -s tools/matka-reader/agent.py
+          test -s tools/matka-reader/requirements.txt
+          test -s tools/matka-reader/start_windows.bat

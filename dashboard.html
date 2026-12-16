@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1018"><meta name="description" content="NEURO LEAGUE OPEN — wspólny pulpit człowieka, ChatGPT i Meta AI.">
+<link rel="manifest" href="./neuro-open.webmanifest"><link rel="stylesheet" href="./dashboard/style.css">
+<title>NEURO LEAGUE OPEN · Wspólny pulpit</title>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar"><a class="brand" href="./index.html">NEURO <b>LEAGUE OPEN</b></a><div class="top-actions"><span id="connection" class="connection">Łączenie…</span><button id="copy-room" class="button secondary">Kopiuj link pokoju</button></div></header>
+<main>
+<section class="intro"><div class="eyebrow">COMMON WORKSPACE · HUMAN FIRST</div><h1>Wspólny pulpit</h1><p>Jedno miejsce pracy: Ty, ChatGPT, Meta AI i zespoły agentów NEURAL LINK.</p></section>
+<div class="workspace-grid">
+<section class="main-panel">
+<nav class="tabs" aria-label="Widoki rozmowy">
+<button class="tab active" data-view="shared">Wspólny pokój</button>
+<button class="tab" data-view="chatgpt">ChatGPT</button>
+<button class="tab" data-view="meta">Meta AI</button>
+</nav>
+<div class="participants"><span class="person human">● Ty</span><span class="person chatgpt">● ChatGPT</span><span class="person meta">● Meta AI</span><span id="typing" class="typing" aria-live="polite"></span></div>
+<div id="messages" class="messages" aria-live="polite"><p class="empty">Ładowanie wspólnej historii…</p></div>
+<form id="message-form" class="composer"><label class="sr-only" for="message">Wiadomość</label><textarea id="message" maxlength="12000" rows="3" placeholder="Napisz wiadomość do wspólnego pokoju…" required></textarea><div class="composer-bottom"><span id="send-hint">Wspólna wiadomość trafi do obu modeli.</span><button id="send" class="button primary" type="submit">Wyślij ↗</button></div></form>
+</section>
+<aside class="sidebar">
+<section class="panel"><div class="panel-heading"><h2>OBECNI W POKOJU</h2><span id="online-count" class="count">0 online</span></div><div id="presence" class="presence"><p class="muted">Sprawdzam obecność…</p></div><p class="note">Status jest odświeżany automatycznie. Modele AI pojawiają się jako aktywne, gdy odpowiadają na wiadomość.</p></section>
+<section class="panel"><div class="panel-heading"><h2>WSPÓLNA LISTA ZADAŃ</h2><span id="task-count" class="count">0</span></div><form id="task-form" class="task-form"><input id="task-title" maxlength="180" placeholder="Nowe zadanie…" required><input id="task-assignee" maxlength="80" placeholder="Odpowiedzialny (np. agent wodny)"><button class="button primary" type="submit">Dodaj zadanie</button></form><div id="tasks" class="tasks"><p class="muted">Ładowanie zadań…</p></div></section>
+<section class="panel"><h2>NEURAL LINK · OBSZARY</h2><div class="area-list"><span>🌿 Ekologia i regeneracja</span><span>💧 Woda i zlewnie</span><span>🌳 Lasy i bioróżnorodność</span><span>🧪 Nauka i weryfikacja</span><span>🪐 NEURO COSMOS · Planetarium 3D</span></div><a class="text-link" href="./planety.html">Otwórz planetarium ↗</a><a class="text-link" href="./gwiazdy.html">Odkrywaj gwiazdy ↗</a></section>
+</aside>
+</div>
+<p class="footer-note">Wiadomości, zadania i obecność są przechowywane po stronie Cloudflare Durable Objects. Link do pokoju działa jak klucz dostępu — udostępniaj go tylko zaufanym osobom. Nie wpisuj haseł ani danych wrażliwych.</p>
+</main>
+</div>
+<script src="./dashboard/app.js" defer></script>
+</body></html>
