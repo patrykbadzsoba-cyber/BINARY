@@ -69,6 +69,56 @@ export class NeuroBus {
       await this.state.storage.put('exa_daily_count', count + 1);
       return Response.json({ok:true,count:count+1,limit});
     }
+    if (url.pathname === '/binare/tasks') {
+      if (request.method === 'POST') {
+        let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
+        const clean = value => typeof value === 'string' ? value.trim() : '';
+        const title = clean(body.title), objective = clean(body.objective), agent = clean(body.agent) || 'coordinator';
+        const actor = clean(body.actor), inputSummary = clean(body.inputSummary);
+        if (title.length < 3 || title.length > 160 || objective.length < 5 || objective.length > 6000 || !/^[a-zA-Z0-9_-]{1,48}$/.test(agent) || !/^[a-zA-Z0-9_.@-]{1,80}$/.test(actor) || inputSummary.length > 6000) return Response.json({error:'Invalid task fields'},{status:400});
+        const tasks = await this.state.storage.get('binare:tasks') || [];
+        if (tasks.length >= 1000) return Response.json({error:'Task limit reached'},{status:503});
+        const task = {id:crypto.randomUUID(),title,objective,agent,actor,inputSummary,status:'waiting_for_approval',requiredApproval:true,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),decision:null};
+        const canonical = JSON.stringify({id:task.id,title:task.title,objective:task.objective,agent:task.agent,actor:task.actor,inputSummary:task.inputSummary});
+        const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
+        task.approvalHash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
+        tasks.unshift(task);
+        await this.state.storage.put('binare:tasks',tasks);
+        const audit = await this.state.storage.get('binare:audit') || [];
+        audit.unshift({id:crypto.randomUUID(),taskId:task.id,action:'created_waiting_for_approval',actor,at:task.createdAt});
+        await this.state.storage.put('binare:audit',audit.slice(0,2000));
+        return Response.json({ok:true,task},{status:201});
+      }
+      if (request.method === 'GET') {
+        const tasks = await this.state.storage.get('binare:tasks') || [];
+        return Response.json({tasks:tasks.map(({approvalHash,...task})=>task)});
+      }
+      return new Response('Method not allowed',{status:405});
+    }
+    const binareDecisionMatch = url.pathname.match(/^\/binare\/tasks\/([a-f0-9-]{36})\/decision$/i);
+    if (binareDecisionMatch && request.method === 'POST') {
+      let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
+      const actor = typeof body.actor === 'string' ? body.actor.trim() : '';
+      if (!['approve','reject'].includes(body.decision) || !/^[a-zA-Z0-9_.@-]{1,80}$/.test(actor) || typeof body.approvalHash !== 'string') return Response.json({error:'Invalid decision payload'},{status:400});
+      const tasks = await this.state.storage.get('binare:tasks') || [];
+      const task = tasks.find(item=>item.id===binareDecisionMatch[1]);
+      if (!task) return Response.json({error:'Task not found'},{status:404});
+      if (task.status !== 'waiting_for_approval') return Response.json({error:'Task is no longer awaiting approval'},{status:409});
+      if (body.approvalHash !== task.approvalHash) return Response.json({error:'Approval hash mismatch; task payload may have changed'},{status:409});
+      task.status = body.decision === 'approve' ? 'approved' : 'rejected';
+      task.decision = {value:body.decision,actor,at:new Date().toISOString(),approvalHash:task.approvalHash};
+      task.updatedAt = task.decision.at;
+      await this.state.storage.put('binare:tasks',tasks);
+      const audit = await this.state.storage.get('binare:audit') || [];
+      audit.unshift({id:crypto.randomUUID(),taskId:task.id,action:task.status,actor,at:task.updatedAt,approvalHash:task.approvalHash});
+      await this.state.storage.put('binare:audit',audit.slice(0,2000));
+      const {approvalHash,...safeTask}=task;
+      return Response.json({ok:true,task:safeTask,externalActionExecuted:false});
+    }
+    if (url.pathname === '/binare/audit' && request.method === 'GET') {
+      const audit = await this.state.storage.get('binare:audit') || [];
+      return Response.json({audit});
+    }
     if (url.pathname === '/workspace/messages') {
       if (request.method === 'POST') {
         let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
@@ -169,7 +219,7 @@ Kontekst projektu: otwarta, niekomercyjna inicjatywa współpracy ludzi i techno
 function cors(origin, env) {
   const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x=>x.trim()).filter(Boolean);
   const ok = allowed.includes(origin) || origin === "https://patrykbadzsoba-cyber.github.io";
-  return {"access-control-allow-origin":ok?origin:"null","access-control-allow-methods":"GET,POST,PATCH,OPTIONS","access-control-allow-headers":"content-type,x-neuro-token,x-neuro-admin-token","vary":"Origin"};
+  return {"access-control-allow-origin":ok?origin:"null","access-control-allow-methods":"GET,POST,PATCH,OPTIONS","access-control-allow-headers":"content-type,x-neuro-token,x-neuro-admin-token,x-binare-service-token","vary":"Origin"};
 }
 export default {
  async fetch(request, env) {
@@ -287,6 +337,23 @@ export default {
       ]);
       return Response.json({chatgpt:requests[0].status==="fulfilled"?requests[0].value:null,gemini:requests[1].status==="fulfilled"?requests[1].value:null,errors:{chatgpt:requests[0].status==="rejected"?String(requests[0].reason.message):null,gemini:requests[1].status==="rejected"?String(requests[1].reason.message):null}},{headers});
     } catch(e) { return Response.json({error:e.message||"Duo request failed"},{status:400,headers}); }
+  }
+
+  // BINARE service-to-service task queue. Browser clients must never receive this token.
+  const binareTaskMatch=url.pathname.match(/^\/api\/binare\/workspaces\/([a-f0-9-]{36})\/(tasks|audit)(?:\/([a-f0-9-]{36})\/decision)?$/i);
+  if(binareTaskMatch && ['GET','POST'].includes(request.method)){
+    if(!env.BINARE_SERVICE_TOKEN || request.headers.get('x-binare-service-token')!==env.BINARE_SERVICE_TOKEN) return Response.json({error:'Unauthorized'},{status:401,headers});
+    const workspaceId=binareTaskMatch[1], resource=binareTaskMatch[2], taskId=binareTaskMatch[3];
+    if(resource==='audit' && request.method!=='GET') return Response.json({error:'Method not allowed'},{status:405,headers});
+    if(taskId && request.method!=='POST') return Response.json({error:'Method not allowed'},{status:405,headers});
+    const id=env.NEURO_BUS.idFromName('workspace:'+workspaceId);
+    let targetPath=resource==='audit'?'/binare/audit':'/binare/tasks';
+    if(taskId) targetPath+='/'+taskId+'/decision';
+    const init={method:request.method,headers:{'content-type':'application/json'}};
+    if(request.method==='POST') init.body=await request.text();
+    const upstream=await env.NEURO_BUS.get(id).fetch('https://neuro-bus'+targetPath,init);
+    const outHeaders=new Headers(upstream.headers); Object.entries(headers).forEach(([k,v])=>outHeaders.set(k,v));
+    return new Response(upstream.body,{status:upstream.status,headers:outHeaders});
   }
 
   // BINARE coordination loop: OpenAI plans, Meta independently reviews, OpenAI coordinates the final response.
