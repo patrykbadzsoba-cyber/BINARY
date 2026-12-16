@@ -69,6 +69,41 @@ export class NeuroBus {
       await this.state.storage.put('exa_daily_count', count + 1);
       return Response.json({ok:true,count:count+1,limit});
     }
+    // BINARE Agent Registry: workspace-scoped, allowlisted agents. Registry records never execute tools.
+    const defaultAgents = [
+      {id:'coordinator',name:'BINARE Coordinator',role:'coordinator',description:'Rozdziela zadania i kontroluje przepływ pracy.',capabilities:['planning','coordination'],provider:'openai',model:'gpt-4.1-mini',allowedActions:['plan_task'],requiresHumanApproval:true,status:'active',version:1},
+      {id:'etsy_listing',name:'Etsy Listing Assistant',role:'commerce_listing',description:'Analizuje materiały produktu i przygotowuje szkice ofert Etsy.',capabilities:['listing_analysis','draft_listing','tag_suggestions'],provider:'openai',model:'gpt-4.1-mini',allowedActions:['draft_listing'],requiresHumanApproval:true,status:'active',version:1},
+      {id:'research',name:'Research Agent',role:'research',description:'Przygotowuje research i streszczenia źródeł.',capabilities:['web_research','summarization'],provider:'exa',model:'exa-search',allowedActions:['research'],requiresHumanApproval:true,status:'active',version:1}
+    ];
+    const agentKey = 'binare:agents';
+    const getAgents = async () => {
+      let agents = await this.state.storage.get(agentKey);
+      if (!Array.isArray(agents)) { agents = defaultAgents; await this.state.storage.put(agentKey, agents); }
+      return agents;
+    };
+    if (url.pathname === '/binare/agents') {
+      if (request.method === 'GET') return Response.json({agents:await getAgents()});
+      if (request.method === 'POST') {
+        let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
+        const clean = v => typeof v === 'string' ? v.trim() : '';
+        const id=clean(body.id), name=clean(body.name), role=clean(body.role), description=clean(body.description);
+        const provider=clean(body.provider), model=clean(body.model);
+        const allowedProviders=['openai','meta','gemini','exa','local','manual'];
+        const allowedActions=['plan_task','research','analyze_inventory','draft_listing','prepare_message','summarize'];
+        const capabilities=Array.isArray(body.capabilities)?body.capabilities.filter(x=>typeof x==='string' && /^[a-z0-9_-]{1,48}$/.test(x)).slice(0,20):[];
+        const actions=Array.isArray(body.allowedActions)?body.allowedActions.filter(x=>allowedActions.includes(x)):[];
+        if (!/^[a-z][a-z0-9_-]{1,47}$/.test(id) || name.length<2 || name.length>100 || !role || role.length>64 || description.length>500 || !allowedProviders.includes(provider) || !model || model.length>100 || !capabilities.length || !actions.length || body.requiresHumanApproval!==true || !['active','disabled'].includes(body.status||'active')) return Response.json({error:'Invalid agent definition; human approval must remain enabled.'},{status:400});
+        const agents=await getAgents(), existing=agents.findIndex(a=>a.id===id);
+        const agent={id,name,role,description,capabilities,provider,model,allowedActions:actions,requiresHumanApproval:true,status:body.status||'active',version:existing>=0?agents[existing].version+1:1,updatedAt:new Date().toISOString()};
+        if(existing>=0) agents[existing]=agent; else { if(agents.length>=100) return Response.json({error:'Agent registry limit reached'},{status:503}); agents.push(agent); }
+        await this.state.storage.put(agentKey,agents);
+        const audit=await this.state.storage.get('binare:audit')||[];
+        audit.unshift({id:crypto.randomUUID(),action:existing>=0?'agent_updated':'agent_registered',agentId:id,actor:clean(body.actor)||'service',at:agent.updatedAt});
+        await this.state.storage.put('binare:audit',audit.slice(0,2000));
+        return Response.json({ok:true,agent},{status:existing>=0?200:201});
+      }
+      return new Response('Method not allowed',{status:405});
+    }
     if (url.pathname === '/binare/tasks') {
       if (request.method === 'POST') {
         let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
@@ -76,6 +111,10 @@ export class NeuroBus {
         const title = clean(body.title), objective = clean(body.objective), agent = clean(body.agent) || 'coordinator';
         const actor = clean(body.actor), inputSummary = clean(body.inputSummary);
         if (title.length < 3 || title.length > 160 || objective.length < 5 || objective.length > 6000 || !/^[a-zA-Z0-9_-]{1,48}$/.test(agent) || !/^[a-zA-Z0-9_.@-]{1,80}$/.test(actor) || inputSummary.length > 6000) return Response.json({error:'Invalid task fields'},{status:400});
+        const registry = await getAgents();
+        const selectedAgent = registry.find(item=>item.id===agent && item.status==='active');
+        if (!selectedAgent) return Response.json({error:'Agent is not registered or not active in this workspace.'},{status:422});
+        if (selectedAgent.requiresHumanApproval !== true) return Response.json({error:'Agent policy must require human approval.'},{status:409});
         const tasks = await this.state.storage.get('binare:tasks') || [];
         if (tasks.length >= 1000) return Response.json({error:'Task limit reached'},{status:503});
         const task = {id:crypto.randomUUID(),title,objective,agent,actor,inputSummary,status:'waiting_for_approval',requiredApproval:true,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),decision:null};
@@ -337,6 +376,18 @@ export default {
       ]);
       return Response.json({chatgpt:requests[0].status==="fulfilled"?requests[0].value:null,gemini:requests[1].status==="fulfilled"?requests[1].value:null,errors:{chatgpt:requests[0].status==="rejected"?String(requests[0].reason.message):null,gemini:requests[1].status==="rejected"?String(requests[1].reason.message):null}},{headers});
     } catch(e) { return Response.json({error:e.message||"Duo request failed"},{status:400,headers}); }
+  }
+
+  // BINARE service-to-service agent registry. Never expose the service token to browser clients.
+  const binareAgentMatch=url.pathname.match(/^\/api\/binare\/workspaces\/([a-f0-9-]{36})\/agents$/i);
+  if(binareAgentMatch && ['GET','POST'].includes(request.method)){
+    if(!env.BINARE_SERVICE_TOKEN || request.headers.get('x-binare-service-token')!==env.BINARE_SERVICE_TOKEN) return Response.json({error:'Unauthorized'},{status:401,headers});
+    const id=env.NEURO_BUS.idFromName('workspace:'+binareAgentMatch[1]);
+    const init={method:request.method,headers:{'content-type':'application/json'}};
+    if(request.method==='POST') init.body=await request.text();
+    const upstream=await env.NEURO_BUS.get(id).fetch('https://neuro-bus/binare/agents',init);
+    const outHeaders=new Headers(upstream.headers); Object.entries(headers).forEach(([k,v])=>outHeaders.set(k,v));
+    return new Response(upstream.body,{status:upstream.status,headers:outHeaders});
   }
 
   // BINARE service-to-service task queue. Browser clients must never receive this token.
