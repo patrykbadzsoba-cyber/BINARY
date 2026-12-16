@@ -71,6 +71,11 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 - This is an initial implementation; production readiness requires deployment and two-device tests. It does not claim that provider integrations or Cloudflare deployment have already been verified.
 
 
+## BINARE implementation documents
+
+- [Technical audit and implementation roadmap — 16 Dec 2026](docs/BINARE_TECHNICAL_AUDIT_2026-12-16.md)
+- [Etsy Operations Agent — pilot specification v0.1](docs/ETSY_OPERATIONS_AGENT_PILOT_v0.1.md)
+
 ## BINARE — company structure and AI operations
 
 - [BINARE company structure and operating model v0.1](docs/BINARE_COMPANY_STRUCTURE_v0.1.md): draft organizational roles, client workflow, BINARE AI HUB architecture, security principles, service delivery model and implementation phases.
