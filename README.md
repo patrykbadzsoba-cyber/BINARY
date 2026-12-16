@@ -100,3 +100,6 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 
 - [BINARE Agent Registry v0.1](docs/BINARE_AGENT_REGISTRY_v0.1.md)
 - [BINARE System Structure v0.1](docs/BINARE_SYSTEM_STRUCTURE_v0.1.md)
+
+### BINARE — hosted agent platform
+- [Hosted Agent Platform v0.1](docs/BINARE_HOSTED_AGENT_PLATFORM_v0.1.md): BINARE-managed agent factory, private Lab, versioned releases and isolated client runtimes accessed through secure links.
