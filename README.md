@@ -94,3 +94,8 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 ### BINARE multi-agent coordination
 - [Agent operating model v0.1](docs/BINARE_AGENT_OPERATING_MODEL_v0.1.md): human, BINARE coordinator, Meta reviewer and future specialist agents.
 - `POST /api/binare/coordinate`: sequential OpenAI planning → Meta independent review → OpenAI coordination. Requires server-side `OPENAI_API_KEY` and `META_MODEL_API_KEY`. Code committed; deployment and provider round-trip are not yet verified.
+
+
+## BINARE implementation documents
+
+- [BINARE Agent Registry v0.1](docs/BINARE_AGENT_REGISTRY_v0.1.md)
