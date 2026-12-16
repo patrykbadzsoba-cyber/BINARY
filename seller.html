@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BINARE Seller — Prototyp</title>
+<style>
+:root{color-scheme:dark;--bg:#090b12;--panel:#121725;--line:#273247;--muted:#9aa8bd;--cyan:#00d4ff;--pink:#ff2e9a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#18233c 0,transparent 35%),var(--bg);color:#f4f7fb;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.12em}.brand span{color:var(--cyan)}.pill{border:1px solid #31516a;border-radius:30px;padding:6px 12px;color:#a8eaff;font-size:12px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:36px 0 10px}p.sub{color:var(--muted);max-width:700px;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}.card{background:linear-gradient(145deg,#151d2d,#101522);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.card h2{font-size:17px;margin:0 0 16px}
+.drop{border:1px dashed #4a6684;border-radius:14px;min-height:250px;display:grid;place-items:center;text-align:center;padding:18px;background:#0b111d;cursor:pointer;overflow:hidden}.drop img{max-width:100%;max-height:300px;object-fit:contain;border-radius:10px}.drop strong{display:block}.drop small{color:var(--muted)}input,textarea,select{width:100%;margin-top:6px;border:1px solid #33425a;border-radius:10px;background:#0a101b;color:#f5f7fb;padding:11px 12px;font:inherit}label{display:block;margin:12px 0;color:#cbd5e3;font-size:13px}textarea{min-height:100px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--pink),#8d5cff);color:white}button.secondary{background:#202c40;border:1px solid #3a4b64}.hint{font-size:12px;color:var(--muted)}.result{display:none;margin-top:18px;border:1px solid #2e7180;border-radius:14px;padding:16px;background:#0b1c25}.result h3{margin:0 0 8px;color:#a8efff}.status{color:#ffd78a;font-size:12px}.footer{margin-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}main{padding-top:18px}}
+</style></head>
+<body><main>
+<header class="top"><div class="brand">BINA<span>RE</span> / SELLER</div><div class="pill">PROTOTYP • TRYB LOKALNY</div></header>
+<h1>Od zdjęcia do szkicu oferty.</h1>
+<p class="sub">Przygotuj kartę produktu, sprawdź wszystkie dane i zatwierdź szkic. Ten prototyp działa lokalnie w przeglądarce — nie publikuje niczego na Etsy i nie wysyła zdjęć na serwer.</p>
+<div class="grid">
+<section class="card"><h2>01 / Zdjęcie produktu</h2>
+<label class="drop" for="photo"><span id="placeholder"><strong>Dodaj zdjęcie przedmiotu</strong><small>JPG, PNG lub WEBP • podgląd lokalny</small></span><img id="preview" alt="Podgląd produktu" hidden></label>
+<input id="photo" type="file" accept="image/*" hidden>
+<p class="hint">Wskazówka: dodaj zdjęcie etykiety lub oznaczeń, jeśli chcesz ustalić dokładny model.</p>
+</section>
+<section class="card"><h2>02 / Dane produktu</h2>
+<label>Nazwa / rozpoznanie<input id="name" placeholder="np. HP iPAQ Pocket PC"></label>
+<div class="row"><label>Marka<input id="brand" placeholder="np. HP"></label><label>Model<input id="model" placeholder="Nieustalony"></label></div>
+<div class="row"><label>Stan<select id="condition"><option value="">Wybierz stan</option><option>Nowy</option><option>Używany — bardzo dobry</option><option>Używany — dobry</option><option>Do naprawy / nieprzetestowany</option></select></label><label>Cena (EUR)<input id="price" type="number" min="0" step=".01" placeholder="np. 49.00"></label></div>
+<label>Potwierdzone informacje<textarea id="facts" placeholder="Co wiesz na pewno? Wymiary, kompletność, działanie, akcesoria…"></textarea></label>
+<label>Uwagi / braki danych<textarea id="unknown" placeholder="Np. nieznany numer modelu, brak testu baterii…"></textarea></label>
+<div class="actions"><button id="generate">Przygotuj szkic</button><button class="secondary" id="reset" type="button">Wyczyść</button></div>
+</section></div>
+<section class="result" id="result" aria-live="polite"><div class="status">SZKIC ROBOCZY • WYMAGA WERYFIKACJI CZŁOWIEKA</div><h3 id="outTitle"></h3><p id="outDesc"></p><p><strong>Proponowane tagi:</strong> <span id="outTags"></span></p><p><strong>Cena:</strong> <span id="outPrice"></span></p><p class="hint">To propozycja z danych wpisanych przez sprzedawcę, nie wynik automatycznej analizy AI. Nieznane fakty nie są dopowiadane.</p><div class="actions"><button class="secondary" id="save">Zapisz szkic w tej przeglądarce</button></div></section>
+<p class="footer">BINARE • Człowiek zatwierdza każdą operację. Integracja Etsy API, analiza obrazu przez AI i konta użytkowników nie są jeszcze podłączone.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let photoData="";
+$("photo").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Wybierz plik graficzny.");return}const r=new FileReader();r.onload=()=>{photoData=r.result;$("preview").src=photoData;$("preview").hidden=false;$("placeholder").hidden=true};r.readAsDataURL(f)});
+$("generate").addEventListener("click",()=>{const name=$("name").value.trim();if(!name){alert("Wpisz nazwę lub rozpoznanie produktu.");return}const brand=$("brand").value.trim(),model=$("model").value.trim(),condition=$("condition").value,price=$("price").value,facts=$("facts").value.trim(),unknown=$("unknown").value.trim();const title=[brand,name,model].filter(Boolean).join(" ").replace(/\s+/g," ").slice(0,140);const desc=[name+".",brand?"Marka: "+brand+".":"",model?"Model: "+model+".":"",condition?"Stan: "+condition+".":"",facts?"Informacje od sprzedawcy: "+facts:"",unknown?"Do potwierdzenia: "+unknown:""].filter(Boolean).join("\n\n");$("outTitle").textContent=title;$("outDesc").textContent=desc;$("outTags").textContent=[brand,name,model,"vintage","collectible"].filter(Boolean).join(" • ");$("outPrice").textContent=price?Number(price).toFixed(2)+" EUR":"Nie podano";$("result").style.display="block";$("result").scrollIntoView({behavior:"smooth",block:"nearest"});});
+$("save").addEventListener("click",()=>{const draft={title:$("outTitle").textContent,description:$("outDesc").textContent,tags:$("outTags").textContent,price:$("outPrice").textContent,createdAt:new Date().toISOString()};localStorage.setItem("binare-seller-draft",JSON.stringify(draft));alert("Szkic zapisany lokalnie w tej przeglądarce.")});
+$("reset").addEventListener("click",()=>{["name","brand","model","price","facts","unknown"].forEach(id=>$(id).value="");$("condition").value="";$("photo").value="";$("preview").hidden=true;$("placeholder").hidden=false;$("result").style.display="none";photoData=""});
+</script></body></html>
