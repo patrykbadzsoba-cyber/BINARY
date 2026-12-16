@@ -1,6 +1,6 @@
 # BINARE Task Queue API v0.1
 
-**Status:** implemented in `worker.js`; not deployed or end-to-end tested yet.  
+**Status:** implemented in `worker.js`; syntax-checked and exercised with a mocked Durable Object storage harness; not deployed or end-to-end tested against Cloudflare.  
 **Authentication:** service-to-service only. The secret `BINARE_SERVICE_TOKEN` must be configured in Cloudflare Worker before use.
 
 ## Purpose
