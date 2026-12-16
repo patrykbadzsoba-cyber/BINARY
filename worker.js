@@ -91,7 +91,7 @@ export class NeuroBus {
       }
       if (request.method === 'GET') {
         const tasks = await this.state.storage.get('binare:tasks') || [];
-        return Response.json({tasks:tasks.map(({approvalHash,...task})=>task)});
+        return Response.json({tasks});
       }
       return new Response('Method not allowed',{status:405});
     }
