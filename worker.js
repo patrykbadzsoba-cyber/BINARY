@@ -109,8 +109,8 @@ export class NeuroBus {
         let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
         const clean = value => typeof value === 'string' ? value.trim() : '';
         const title = clean(body.title), objective = clean(body.objective), agent = clean(body.agent) || 'coordinator';
-        const actor = clean(body.actor), inputSummary = clean(body.inputSummary);
-        if (title.length < 3 || title.length > 160 || objective.length < 5 || objective.length > 6000 || !/^[a-zA-Z0-9_-]{1,48}$/.test(agent) || !/^[a-zA-Z0-9_.@-]{1,80}$/.test(actor) || inputSummary.length > 6000) return Response.json({error:'Invalid task fields'},{status:400});
+        const actor = clean(body.actor) || 'system', inputSummary = clean(body.inputSummary);
+        if (title.length < 3 || title.length > 160 || objective.length < 5 || objective.length > 6000 || !/^[a-zA-Z0-9_-]{1,48}$/.test(agent) || inputSummary.length > 6000) return Response.json({error:'Invalid task fields'},{status:400});
         const registry = await getAgents();
         const selectedAgent = registry.find(item=>item.id===agent && item.status==='active');
         if (!selectedAgent) return Response.json({error:'Agent is not registered or not active in this workspace.'},{status:422});
