@@ -99,3 +99,4 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 ## BINARE implementation documents
 
 - [BINARE Agent Registry v0.1](docs/BINARE_AGENT_REGISTRY_v0.1.md)
+- [BINARE System Structure v0.1](docs/BINARE_SYSTEM_STRUCTURE_v0.1.md)
