@@ -72,6 +72,7 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 
 
 ## BINARE implementation documents
+- [BINARE Task Queue API v0.1 — server-side task proposals and approval gate](docs/BINARE_TASK_QUEUE_API_v0.1.md)
 
 - [Technical audit and implementation roadmap — 16 Dec 2026](docs/BINARE_TECHNICAL_AUDIT_2026-12-16.md)
 - [Etsy Operations Agent — pilot specification v0.1](docs/ETSY_OPERATIONS_AGENT_PILOT_v0.1.md)
