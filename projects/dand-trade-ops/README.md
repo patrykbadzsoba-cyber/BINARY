@@ -1,18 +1,38 @@
-# Daniel & Dziwota EU Import Export — corporate website
+# Daniel & Dziwota EU Import Export — Trade Ops prototype
 
-A responsive, multilingual corporate website concept for Daniel & Dziwota EU Import Export.
+## Prototype
+Open `prototype.html` in a browser to explore the interactive company landing page and the Trade Ops workspace.
 
-## Website
-- German, English and Polish language switch.
-- Corporate positioning as a cooperative international B2B wholesale network.
-- Company overview, network model, cooperation process, trade areas and contact section.
-- Responsive desktop and mobile layouts.
-- No unsupported company metrics, certifications, named partners, product catalogues or country-specific claims.
+The prototype includes:
+- Public-facing B2B company presentation.
+- Responsive desktop/mobile layout.
+- Trade Ops workspace with overview, inquiries, sourcing, offers and agent views.
+- Local demo inquiry capture and indicative offer arithmetic.
+- Demonstration agent interaction for structuring trade workflows.
+- Explicit human approval boundary before any external communication or commitment.
 
-## Preview
-Open `index.html` in a browser. The page is a static website and requires no build step.
+## Important prototype boundaries
+This is a front-end demonstration, not a production trading system:
+- Agent replies are deterministic demo responses, not an LLM connection.
+- No real supplier/customer search, email, CRM, database, authentication, payment or order integration is connected.
+- Example companies, supplier names, pipeline figures and activities are fictional placeholders.
+- Inquiry data is held only in the current page session and is not transmitted or persisted.
+- Offer calculation is illustrative only; it excludes margin, tax, currency, Incoterms, compliance and other commercial costs.
+- No message, offer, order or contract is sent or accepted by the prototype.
 
-## Before public production launch
-The company must approve the copy and provide its official business email, telephone, registered address, legal entity details, VAT/registration information, privacy contact and any required legal notice. Add an operational contact form endpoint only after the company approves the destination and data handling. Add verified product categories, countries, partner references and trade capabilities only after confirmation.
+## Production work still required
+1. Company approval of legal identity, official contact details, Impressum and privacy notice.
+2. Secure backend, database, authentication, roles and audit trail.
+3. LLM/agent service with tool permissions and source citations.
+4. Verified supplier/customer discovery and evidence capture.
+5. Email/CRM integration with explicit approval before sending.
+6. Commercial calculation engine including tax, margin, transport, currency and Incoterms.
+7. Automated tests, accessibility checks, security review and deployment pipeline.
 
-The current contact call-to-action is intentionally not wired to an invented email address. This is a presentation-ready website concept, not yet a publicly deployed production site.
+## Deployment
+The existing repository Pages workflow deploys from `main` and publishes the repository root. It does not publish this feature branch automatically. Do not treat a GitHub file URL as a live website URL. Configure an isolated Pages project/site or an approved preview host before sharing a public demo URL.
+
+## Branch
+`binary-trade-ops-agent-v0.1`
+
+Prototype file: `projects/dand-trade-ops/prototype.html`
