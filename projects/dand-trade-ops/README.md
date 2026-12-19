@@ -1,4 +1,10 @@
-# Daniel & Dziwota EU Import Export — Trade Ops prototype
+# Daniel & Dziwota EU Import Export — B2B website and Trade Ops prototype
+
+## Current website build
+
+`index.html` is the public-facing company presentation (DE/EN/PL) and now includes a structured B2B enquiry form. The form validates required fields and prepares an email draft containing the buyer's company, contact, country, product, quantity, destination and requirements.
+
+**Before the form can send enquiries:** replace `SET_APPROVED_COMPANY_EMAIL` in the page JavaScript with the company's approved business email address. The form uses the visitor's email application (`mailto:`); it does not transmit data to a server or store leads centrally. A hosted form endpoint and database/CRM are still required for unattended lead capture.
 
 ## Prototype
 Open `prototype.html` in a browser to explore the interactive company landing page and the Trade Ops workspace.
